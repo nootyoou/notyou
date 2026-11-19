@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Favicon Ideas — notyou</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
+<style>
+  :root { --bg:#0a0a0a; --card:#141414; --line:#2a2a2a; --text:#f5f5f5; --muted:#9a9a9a; --blue:#3b82f6; --red:#ef4444; }
+  :root[data-theme="light"] { --bg:#f4f4f2; --card:#ffffff; --line:#e2e2e2; --text:#0a0a0a; --muted:#666; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:'Space Grotesk',sans-serif; padding:32px 16px 80px; }
+  .wrap { max-width:1180px; margin:0 auto; }
+  header { display:flex; flex-wrap:wrap; gap:16px; justify-content:space-between; align-items:end; margin-bottom:28px; }
+  h1 { font-family:'Archivo Black',sans-serif; font-size:clamp(28px,5vw,44px); margin:0; letter-spacing:-.02em; }
+  header p { margin:6px 0 0; color:var(--muted); max-width:620px; }
+  button { font:inherit; background:var(--card); color:var(--text); border:1px solid var(--line); padding:8px 14px; border-radius:8px; cursor:pointer; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:18px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; display:flex; flex-direction:column; gap:14px; transition:border-color .2s; }
+  .card.picked { border-color:var(--blue); box-shadow:0 0 0 2px var(--blue) inset; }
+  .num { font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--muted); }
+  .hero { display:grid; place-items:center; height:170px; border-radius:10px; background:repeating-conic-gradient(#0000 0 25%, #8881 0 50%) 0 0/16px 16px; }
+  .hero svg { width:128px; height:128px; }
+  h2 { margin:0; font-size:20px; }
+  .desc { margin:0; color:var(--muted); font-size:14px; line-height:1.5; }
+  .sizes { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .tab { display:flex; align-items:center; gap:6px; padding:5px 10px; border-radius:8px 8px 0 0; font-size:12px; font-family:'JetBrains Mono',monospace; }
+  .tab.dark { background:#202124; color:#e8eaed; } .tab.light { background:#dee1e6; color:#202124; }
+  .tab svg { width:16px; height:16px; }
+  .s32 svg { width:32px; height:32px; } .s48 svg { width:48px; height:48px; }
+  .tags { display:flex; gap:6px; flex-wrap:wrap; }
+  .tags span { font-size:11px; font-family:'JetBrains Mono',monospace; border:1px solid var(--line); padding:2px 8px; border-radius:99px; color:var(--muted); }
+  .row { display:flex; gap:8px; align-items:center; }
+  textarea { width:100%; min-height:54px; resize:vertical; background:transparent; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:8px; font:inherit; font-size:13px; }
+  .pick { margin-left:auto; }
+  .card.picked .pick { background:var(--blue); color:#fff; border-color:var(--blue); }
+  .stars button { padding:2px 6px; border:none; background:none; font-size:18px; color:var(--line); }
+  .stars button.on { color:#f5b301; }
+  #summary { margin-top:28px; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; }
+  #summary pre { white-space:pre-wrap; font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--muted); margin:10px 0 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>notyou — 10 ide favicon (batch 2)</h1>
+      <p>Disusun dari tiga pilar website: <b>Identity</b> (galeri, bingkai, pilar), <b>Intellect</b> (biru, konstelasi, geometri), <b>Passion</b> (merah, energi). Tiap ide ditampilkan besar, ukuran 48/32px, dan simulasi tab browser 16px gelap/terang. Beri bintang, pilih, dan tulis kritik — ringkasannya bisa disalin di bawah.</p>
+    </div>
+    <button id="theme">Ganti latar terang/gelap</button>
+  </header>
+  <div class="grid" id="grid"></div>
+  <div id="summary"><div class="row"><b>Ringkasan pilihan & kritik</b><button class="pick" id="copy">Salin</button></div><pre id="out">Belum ada penilaian.</pre></div>
+</div>
+
+<script>
+const R='#ef4444', B='#3b82f6', W='#ffffff', K='#0a0a0a';
+const logos = [
+  { name:'Ambigram n/u', tags:['konsep','tipografi'], desc:'"n" yang bila diputar 180° menjadi "u" — not ↔ you dalam satu bentuk. Bagian bawah merah sebagai pantulan.',
+    svg:`<rect width="64" height="64" rx="14" fill="${K}"/><path d="M16 31V14h8v3c2-2 4-3 8-3 6 0 9 3 9 9v8h-8v-7c0-2-1-3-3-3s-3 1-3 3v7z" fill="${W}" transform="translate(4 0)"/><path d="M16 31V14h8v3c2-2 4-3 8-3 6 0 9 3 9 9v8h-8v-7c0-2-1-3-3-3s-3 1-3 3v7z" fill="${R}" transform="rotate(180 32 32) translate(4 -2)"/>` },
+  { name:'Topeng Setengah', tags:['persona','identity'], desc:'Topeng yang hanya menutup separuh wajah — persona, "yang kamu lihat bukan aku seutuhnya".',
+    svg:`<rect width="64" height="64" rx="14" fill="${K}"/><path d="M32 12c-11 0-18 8-18 19 0 12 8 21 18 21z" fill="${W}"/><path d="M32 12c11 0 18 8 18 19 0 12-8 21-18 21" fill="none" stroke="${W}" stroke-width="3" stroke-dasharray="3 4"/><ellipse cx="24" cy="29" rx="4" ry="2.6" fill="${K}"/><circle cx="40" cy="29" r="2.5" fill="${R}"/>` },
+  { name:'Bayangan Glitch', tags:['glitch','bold'], desc:'Huruf N tebal dengan bayangan biru & merah bergeser, efek RGB split. Energik dan modern.',
+    svg:`<rect width="64" height="64" rx="14" fill="${K}"/><g font-family="Archivo Black, sans-serif" font-size="40" text-anchor="middle"><text x="29" y="47" fill="${B}">N</text><text x="35" y="47" fill="${R}">N</text><text x="32" y="47" fill="${W}">N</text></g>` },
+  { name:'Pixel Chibi', tags:['pixel','chibi'], desc:'Wajah chibi 8×8 piksel dengan mata kosong — mengambil karakter ChibiIdentity, tetap tajam di 16px.',
+    svg:`<rect width="64" height="64" rx="14" fill="#1c0e0e"/><g fill="${W}"><rect x="16" y="12" width="32" height="8"/><rect x="12" y="20" width="40" height="24"/><rect x="16" y="44" width="32" height="8"/></g><g fill="${K}"><rect x="20" y="28" width="8" height="8"/><rect x="36" y="28" width="8" height="8"/></g><rect x="28" y="40" width="8" height="4" fill="${R}"/>` },
+  { name:'Siluet Tanpa Wajah', tags:['anonim','konsep'], desc:'Siluet kepala & bahu dengan tanda tanya di dalamnya. Misterius, langsung bilang "bukan kamu — lalu siapa?".',
+    svg:`<rect width="64" height="64" rx="14" fill="${R}"/><circle cx="32" cy="24" r="12" fill="${K}"/><path d="M10 56c2-12 11-18 22-18s20 6 22 18z" fill="${K}"/><text x="32" y="30" text-anchor="middle" font-family="Archivo Black, sans-serif" font-size="16" fill="${W}">?</text>` },
+  { name:'Stempel Bulat', tags:['badge','klasik'], desc:'Cap melingkar bertuliskan NOT YOU di keliling, titik merah di pusat. Terasa seperti segel/tanda tangan personal.',
+    svg:`<rect width="64" height="64" rx="14" fill="${W}"/><circle cx="32" cy="32" r="25" fill="none" stroke="${K}" stroke-width="2.5"/><defs><path id="arc" d="M32 32m-18 0a18 18 0 1 1 36 0a18 18 0 1 1-36 0"/></defs><text font-family="JetBrains Mono, monospace" font-weight="700" font-size="8.5" letter-spacing="2.2" fill="${K}"><textPath href="#arc">NOT YOU · NOT YOU ·</textPath></text><circle cx="32" cy="32" r="7" fill="${R}"/>` },
+  { name:'Pintu Terbuka', tags:['metafora','cahaya'], desc:'Pintu yang sedikit terbuka dengan cahaya merah dari dalam — undangan masuk ke dunia pribadi.',
+    svg:`<rect width="64" height="64" rx="14" fill="${K}"/><rect x="18" y="10" width="28" height="46" fill="#2a2a2a"/><path d="M18 10h12v46H18z" fill="${R}"/><path d="M30 10l14 4v38l-14 4z" fill="${W}"/><circle cx="41" cy="34" r="1.8" fill="${K}"/>` },
+  { name:'Sidik Jari Abstrak', tags:['identity','garis'], desc:'Busur-busur konsentris seperti sidik jari, satu garis berwarna merah. Simbol keunikan identitas.',
+    svg:`<rect width="64" height="64" rx="14" fill="${K}"/><g fill="none" stroke="${W}" stroke-width="3" stroke-linecap="round"><path d="M14 40c0-14 8-24 18-24s18 10 18 24"/><path d="M20 46c0-14 5-22 12-22s12 8 12 20"/><path d="M32 32c3 0 5 4 5 12M26 50c0-6 1-10 2-12"/></g><path d="M8 34c0-18 10-28 24-28s24 10 24 28" fill="none" stroke="${R}" stroke-width="3" stroke-linecap="round"/>` },
+  { name:'Lipatan Origami', tags:['geometri','3D'], desc:'Huruf N dari tiga bidang terlipat dengan nada terang-gelap, kesan kertas origami.',
+    svg:`<rect width="64" height="64" rx="14" fill="#f4f4f2"/><path d="M14 52V12l12 6v34z" fill="${K}"/><path d="M26 18l24 34H38L14 12z" fill="${R}"/><path d="M38 52V12l12 6v34z" fill="#3a3a3a"/>` },
+  { name:'Mata Tertutup', tags:['minimal','tenang'], desc:'Garis mata terpejam dengan bulu mata — tenang, introspektif, "lihat ke dalam, bukan ke kamu".',
+    svg:`<rect width="64" height="64" rx="14" fill="${B}"/><path d="M12 28c6 10 14 14 20 14s14-4 20-14" fill="none" stroke="${W}" stroke-width="4.5" stroke-linecap="round"/><g stroke="${W}" stroke-width="3.5" stroke-linecap="round"><path d="M20 38l-4 6M32 42v7M44 38l4 6"/></g>` },
+];
+
+const KEY='notyou-logo-review-v2';
+let state={}; try{ state=JSON.parse(localStorage.getItem(KEY))||{}; }catch(e){}
+const save=()=>{ try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){} render(); };
+const svg=(l,i)=>`<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">${l.svg.replaceAll('id="g10"',`id="g10_${i}"`).replaceAll('url(#g10)',`url(#g10_${i})`)}</svg>`;
+
+const grid=document.getElementById('grid');
+logos.forEach((l,i)=>{
+  const s=state[i]||(state[i]={stars:0,note:'',picked:false});
+  const c=document.createElement('div'); c.className='card'+(s.picked?' picked':'');
+  let k=0; const n=()=>i*10+(k++);
+  const S=()=>svg(l,n());
+  c.innerHTML=`<div class="num">#${String(i+1).padStart(2,'0')}</div>
+    <div class="hero">${S()}</div>
+    <h2>${l.name}</h2><p class="desc">${l.desc}</p>
+    <div class="tags">${l.tags.map(t=>`<span>${t}</span>`).join('')}</div>
+    <div class="sizes"><span class="s48">${S()}</span><span class="s32">${S()}</span>
+      <span class="tab dark">${S()} notyou</span><span class="tab light">${S()} notyou</span></div>
+    <div class="row"><span class="stars">${[1,2,3,4,5].map(v=>`<button data-v="${v}" class="${v<=s.stars?'on':''}">★</button>`).join('')}</span>
+      <button class="pick">${s.picked?'✓ Dipilih':'Pilih'}</button></div>
+    <textarea placeholder="Kritik / saran untuk ide ini...">${s.note}</textarea>`;
+  c.querySelectorAll('.stars button').forEach(b=>b.onclick=()=>{s.stars=+b.dataset.v; c.querySelectorAll('.stars button').forEach(x=>x.classList.toggle('on',+x.dataset.v<=s.stars)); save();});
+  c.querySelector('.pick').onclick=e=>{s.picked=!s.picked; c.classList.toggle('picked',s.picked); e.target.textContent=s.picked?'✓ Dipilih':'Pilih'; save();};
+  c.querySelector('textarea').oninput=e=>{s.note=e.target.value; save();};
+  grid.appendChild(c);
+});
+function render(){
+  const lines=logos.map((l,i)=>({l,i,s:state[i]})).filter(x=>x.s&&(x.s.stars||x.s.note||x.s.picked))
+    .map(x=>`#${x.i+1} ${x.l.name}${x.s.picked?' [DIPILIH]':''} — ${'★'.repeat(x.s.stars)||'-'}${x.s.note?'\n   '+x.s.note:''}`);
+  document.getElementById('out').textContent=lines.length?lines.join('\n'):'Belum ada penilaian.';
+}
+render();
+document.getElementById('copy').onclick=()=>navigator.clipboard?.writeText(document.getElementById('out').textContent);
+document.getElementById('theme').onclick=()=>{const r=document.documentElement; r.dataset.theme=r.dataset.theme==='light'?'dark':'light';};
+</script>
+</body>
+</html>

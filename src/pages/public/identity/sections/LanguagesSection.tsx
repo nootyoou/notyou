@@ -1,4 +1,5 @@
 // src/pages/public/identity/sections/LanguagesSection.tsx
+import { PillarCap } from '../components/PillarCap'
 import { LanguageCard } from '../components/LanguageCard'
 import type { Language } from '@/types'
 
@@ -7,6 +8,8 @@ export function LanguagesSection({ items, loading }: { items: Language[]; loadin
   return (
     <section className="identity-section identity-section--gallery" aria-labelledby="languages-title">
       <div className="identity-section__title-rail">
+        <PillarCap position="top" />
+        <PillarCap position="bottom" />
         <h2 id="languages-title" className="identity-section__title identity-section__title--side">
           Languages
         </h2>

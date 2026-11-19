@@ -83,21 +83,36 @@
   top: 20px;
   left: 50%;
   transform: translateX(-50%);
-  width: 90%;
-  max-width: 900px;
+  /* scrolled: clearly narrower than the hero-wide top state */
+  width: min(860px, calc(var(--hero-width) - 140px));
+  max-width: min(860px, calc(var(--hero-width) - 140px));
   z-index: 999;
   border: 2px solid var(--border);
   border-radius: 12px;
   padding: 16px 32px;
   height: auto;
   box-shadow: var(--lift-shadow);
+  transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease,
+    max-width 0.35s ease, width 0.35s ease, transform 0.3s ease;
 }
 .header-intellect:hover {
-  max-width: 990px;
+  width: var(--hero-width);
+  max-width: var(--hero-width);
   box-shadow: var(--lift-shadow), var(--shadow);
 }
+/* at the top (and on hover anywhere): exactly as wide as the hero
+   = layout 1200px minus .intellect-main side padding */
+.header-intellect {
+  --hero-width: calc(min(100%, 1200px) - 128px);
+}
 .header-intellect--top {
-  max-width: 1035px;
+  width: var(--hero-width);
+  max-width: var(--hero-width);
+}
+@media (max-width: 1024px) {
+  .header-intellect {
+    --hero-width: calc(100% - 80px);
+  }
 }
 @media (max-width: 768px) {
   .header-intellect,

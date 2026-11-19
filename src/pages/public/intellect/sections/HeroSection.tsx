@@ -16,6 +16,7 @@ export function HeroSection({ content, name }: HeroSectionProps) {
           initials={getPersonInitials(name)}
           className="intellect-hero__img"
         />
+        <div className="intellect-hero__shade" aria-hidden="true" />
         <div className="intellect-hero__text">
           <h1 className="intellect-hero__greeting">{content?.greeting_text || 'Intellect'}</h1>
           {content?.subtitle_text && <p className="intellect-hero__subtitle">{content.subtitle_text}</p>}

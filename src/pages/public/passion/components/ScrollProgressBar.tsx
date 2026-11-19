@@ -7,6 +7,11 @@ export function ScrollProgressBar({ targetRef }: { targetRef: RefObject<HTMLElem
     const el = targetRef.current
     if (!el) return
     const update = () => {
+      const period = Number(el.dataset.loopPeriod)
+      if (period > 0) {
+        setRatio((((el.scrollLeft - period) % period) + period) % period / period)
+        return
+      }
       const max = el.scrollWidth - el.clientWidth
       setRatio(max > 0 ? el.scrollLeft / max : 0)
     }

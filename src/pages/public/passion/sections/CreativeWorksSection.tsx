@@ -3,6 +3,7 @@ import { useMemo, useRef, useState } from 'react'
 import { ImageOrInitials } from '../components/ImageOrInitials'
 import { ScrollProgressBar } from '../components/ScrollProgressBar'
 import { useHorizontalWheel } from '../hooks/useHorizontalWheel'
+import { useInfiniteScroll } from '../hooks/useInfiniteScroll'
 import { getOrgInitials } from '@/lib/initials'
 import type { PassionModalData } from '../components/PassionModal'
 import type { CreativeCategory, CreativeWork } from '@/types'
@@ -60,9 +61,13 @@ export function CreativeWorksSection({ items, loading, onImageClick }: CreativeW
   const topIds = topRow.map((w) => w.id)
   const bottomIds = bottomRow.map((w) => w.id)
   const { report, scaleFor } = useNaturalScales()
-  const renderTile = (work: CreativeWork, rowIds: string[]) => (
+  const copies = useInfiniteScroll(scrollRef, `${loading}-${filtered.map((w) => w.id).join(',')}`)
+  const renderRow = (row: CreativeWork[], rowIds: string[]) =>
+    Array.from({ length: copies }, (_, copy) => row.map((work, idx) => renderTile(work, rowIds, copy, idx === 0)))
+  const renderTile = (work: CreativeWork, rowIds: string[], copy: number, isLoopMark: boolean) => (
     <button
-      key={work.id}
+      key={`${work.id}-${copy}`}
+      data-loop-mark={isLoopMark || undefined}
       type="button"
       className="passion-scatterable passion-creative-tile"
       style={{ height: `${scaleFor(rowIds, work.id) * 100}%` }}
@@ -117,11 +122,11 @@ export function CreativeWorksSection({ items, loading, onImageClick }: CreativeW
       {!loading && filtered.length > 0 && (
         <div ref={scrollRef} className="passion-creative-scroll">
           <div className="passion-creative-rows">
-            <div className="passion-creative-row passion-creative-row--top">
-              {topRow.map((work) => renderTile(work, topIds))}
+            <div className="passion-creative-row passion-creative-row--top" data-loop-row>
+              {renderRow(topRow, topIds)}
             </div>
-            <div className="passion-creative-row passion-creative-row--bottom">
-              {bottomRow.map((work) => renderTile(work, bottomIds))}
+            <div className="passion-creative-row passion-creative-row--bottom" data-loop-row data-loop-stagger>
+              {renderRow(bottomRow, bottomIds)}
             </div>
           </div>
         </div>

@@ -26,6 +26,8 @@ import glitch4 from '../assets/glitch4.webp'
 import glitch5 from '../assets/glitch5.webp'
 import glitch6 from '../assets/glitch6.webp'
 
+import { CHIBI_RAGE_EVENT } from './GalleryBackground'
+
 const SPRITE_URLS: Record<string, string> = {
   'idle.webp': idle,
   'idle2.webp': idle2,
@@ -152,6 +154,9 @@ export function ChibiIdentity({
       s.timer = 0
       s.loops = 0
       const c = CLIPS[clip]
+      if (clip === 'to_rage') window.dispatchEvent(new CustomEvent(CHIBI_RAGE_EVENT, { detail: true }))
+      else if (clip === 'rage_land' || clip === 'idle' || clip === 'from_rage')
+        window.dispatchEvent(new CustomEvent(CHIBI_RAGE_EVENT, { detail: false }))
       if (!c.front && facing !== undefined) s.facing = facing
       if (clip === 'to_rage') {
         s.floatTarget = -FLOAT_H
@@ -238,6 +243,7 @@ export function ChibiIdentity({
 
     const onDown = (e: PointerEvent) => {
       if (s.clip !== 'idle') return
+      if (document.querySelector('.identity-detail-modal')) return // modal open: chibi is covered
       const el = floatRef.current || chibiRef.current
       if (!el) return
       const r = el.getBoundingClientRect()

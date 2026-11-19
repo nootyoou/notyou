@@ -2,6 +2,7 @@
 import { Link } from 'react-router-dom'
 import { usePublicData } from '@/contexts/PublicDataContext'
 import { IdentityImage } from '../components/IdentityImage'
+import { Frame } from '../components/Frame'
 import { getPersonInitials } from '@/lib/initials'
 import { downloadFile, getFileExtension } from '@/lib/downloadFile'
 
@@ -41,17 +42,19 @@ export function HeroSection() {
           }
         }}
       >
-        <IdentityImage src={photoUrl} alt={`${name} profile photo`} initials={getPersonInitials(name || '?')} size="lg" />
+        <Frame tier="i" round>
+          <IdentityImage src={photoUrl} alt={`${name} profile photo`} initials={getPersonInitials(name || '?')} size="lg" />
+        </Frame>
       </div>
       <div className="identity-hero__content">
         <h1 className="identity-hero__name">{name}</h1>
         {profile?.full_description && <p className="identity-hero__description">{profile.full_description}</p>}
         <div className="identity-hero__buttons">
           <Link to="/intellect" className="identity-button">
-            Intellect →
+            <span className="identity-button__face">Intellect →</span>
           </Link>
           <Link to="/passion" className="identity-button">
-            Passion →
+            <span className="identity-button__face">Passion →</span>
           </Link>
         </div>
       </div>

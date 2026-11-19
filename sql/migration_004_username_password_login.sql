@@ -64,9 +64,9 @@ grant execute on function verify_admin_login(text, text) to anon, authenticated;
 -- ============================================================================
 -- 3. Seed the two accounts (bcrypt hash generated at insert time)
 -- ============================================================================
-insert into admin_credentials (username, password_hash) values
-  ('mfaiq.9c@gmail.com', extensions.crypt('12345678', extensions.gen_salt('bf'))),
-  ('m.faiq.h.u@gmail.com', extensions.crypt('87654321', extensions.gen_salt('bf')))
+insert into admin_credentials (username, password_hash) values -- REMOVED in migration_005; old passwords redacted
+  ('mfaiq.9c@gmail.com', extensions.crypt('REDACTED', extensions.gen_salt('bf'))),
+  ('m.faiq.h.u@gmail.com', extensions.crypt('REDACTED', extensions.gen_salt('bf')))
 on conflict (username) do nothing;
 
 -- ============================================================================

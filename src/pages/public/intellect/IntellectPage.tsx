@@ -3,6 +3,7 @@ import { useEffect, useMemo } from 'react'
 import { Header } from '@/components/public/Header'
 import { Footer } from '@/components/public/Footer'
 import { GeometricBackground } from './components/GeometricBackground'
+import { ConstellationBackground } from './components/ConstellationBackground'
 import { IntellectLoader } from './components/IntellectLoader'
 import {
   HeroSection,
@@ -47,7 +48,17 @@ export default function IntellectPage() {
 
   return (
     <div className="intellect-page">
+      {/* Liquid Glass refraction filter (used by backdrop-filter on Chromium) */}
+      <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true" focusable="false">
+        <filter id="intellect-liquid-glass" x="0%" y="0%" width="100%" height="100%" colorInterpolationFilters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="0.008 0.008" numOctaves="2" seed="7" result="noise" />
+          <feGaussianBlur in="noise" stdDeviation="2" result="softNoise" />
+          <feDisplacementMap in="SourceGraphic" in2="softNoise" scale="38" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      </svg>
+      <ConstellationBackground />
       <GeometricBackground />
+      <div className="intellect-grain" aria-hidden="true" />
       <Header pageType="intellect" />
       <main className="intellect-main">
         <HeroSection content={pageContent} name={profile?.name || ''} />

@@ -6,6 +6,7 @@ import { useIdentitySections } from './hooks/useIdentityData'
 import { usePublicData } from '@/contexts/PublicDataContext'
 import { useTheme } from '@/contexts/ThemeContext'
 import { ChibiIdentity, CHIBI_IMAGE_URLS } from './components/ChibiIdentity'
+import { GalleryBackground } from './components/GalleryBackground'
 import { IdentityLoader } from './components/IdentityLoader'
 import { usePageReady } from '@/hooks/usePageReady'
 import './identity.css'
@@ -76,6 +77,7 @@ export default function IdentityPage() {
           </div>
         )}
       </div>
+      <GalleryBackground scrollerRef={scrollerRef} />
       <div className="identity-main">
         <div ref={scrollerRef} className="identity-scroller">
           <div className="identity-panel identity-panel--fixed">

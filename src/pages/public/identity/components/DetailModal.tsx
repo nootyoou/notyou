@@ -1,6 +1,8 @@
 // src/pages/public/identity/components/DetailModal.tsx
 import { useEffect } from 'react'
+import { createPortal } from 'react-dom'
 import { IdentityImage } from './IdentityImage'
+import { Frame } from './Frame'
 
 interface DetailModalProps {
   photoSrc?: string | null
@@ -35,10 +37,13 @@ export function DetailModal({
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [onClose])
 
-  return (
+  // Portal to <body> so the modal escapes the page's stacking contexts and sits above
+  // the header, chibi and roman numerals. The wrapper re-supplies the identity theme tokens.
+  return createPortal(
+    <div className="identity-page identity-modal-root">
     <div className="identity-detail-modal" onClick={onClose}>
       <div
-        className="identity-detail-modal__box"
+        className="museum-modal"
         role="dialog"
         aria-modal="true"
         aria-labelledby="identity-detail-modal-title"
@@ -50,42 +55,40 @@ export function DetailModal({
             <line x1="20" y1="4" x2="4" y2="20" />
           </svg>
         </button>
-        <div className="identity-detail-modal__photo">
-          <div className="identity-detail-modal__photo-frame">
+
+        {/* the artwork */}
+        <div className="museum-modal__art">
+          <Frame tier="i" className="museum-modal__art-frame" contentClassName="museum-modal__art-content">
             <IdentityImage src={photoSrc} alt={photoAlt} initials={photoInitials} size="modal" />
-          </div>
+          </Frame>
         </div>
-        <div className="identity-detail-modal__info">
-          <div className="identity-detail-modal__heading">
+
+        <div className="museum-modal__side">
+          {/* the placard */}
+          <Frame tier="iv" className="museum-modal__placard" contentClassName="museum-modal__placard-content">
             {badgeSrc && (
-              <div className="identity-detail-modal__badge">
+              <div className="identity-detail-modal__badge museum-modal__stamp">
                 <img src={badgeSrc} alt={badgeAlt || ''} />
               </div>
             )}
-            <div>
-              <h3 id="identity-detail-modal-title" className="identity-detail-modal__title">
-                {title}
-              </h3>
-              {subtitle && <div className="identity-detail-modal__subtitle">{subtitle}</div>}
-            </div>
-          </div>
-          {metaLines.length > 0 && (
-            <div className="identity-detail-modal__meta">
-              {metaLines.map((line) => (
-                <span key={line}>{line}</span>
-              ))}
-            </div>
-          )}
-          {description && (
-            <>
-              <div className="identity-detail-modal__divider" />
-              <div className="identity-detail-modal__description-wrap">
-                <p className="identity-detail-modal__description">{description}</p>
-              </div>
-            </>
-          )}
+            <h3 id="identity-detail-modal-title" className="museum-modal__title">
+              {title}
+            </h3>
+            {subtitle && <div className="museum-modal__medium">{subtitle}</div>}
+            {metaLines.length > 0 && (
+              <ul className="museum-modal__meta">
+                {metaLines.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            )}
+            {description && <p className="museum-modal__desc">{description}</p>}
+          </Frame>
+
         </div>
       </div>
     </div>
+    </div>,
+    document.body
   )
 }

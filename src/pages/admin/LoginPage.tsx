@@ -12,19 +12,29 @@ export function LoginPage() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  const [failures, setFailures] = useState(0)
+  const [lockedUntil, setLockedUntil] = useState(0)
 
   if (loading) return <LoadingSpinner fullPage label="Checking session…" />
   if (isAuthenticated) return <Navigate to="/admin/management" replace />
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
+    if (Date.now() < lockedUntil) {
+      setError('Too many attempts. Wait a moment and try again.')
+      return
+    }
     setError(null)
     setSubmitting(true)
     try {
       await login(username.trim(), password)
       navigate('/admin/management', { replace: true })
     } catch (err) {
-      setError('Username or password is incorrect.')
+      const n = failures + 1
+      setFailures(n)
+      // UX throttle only — real brute-force protection is Supabase Auth's rate limit.
+      if (n >= 3) setLockedUntil(Date.now() + Math.min(2 ** (n - 3), 60) * 5000)
+      setError('Email or password is incorrect.')
     } finally {
       setSubmitting(false)
     }
@@ -37,9 +47,9 @@ export function LoginPage() {
         <p>Manage the Identity, Intellect, and Passion pages.</p>
         {error && <div className="modal-error">{error}</div>}
         <FormInput
-          label="Username"
-          name="username"
-          type="text"
+          label="Email"
+          name="email"
+          type="email"
           required
           value={username}
           onChange={setUsername}

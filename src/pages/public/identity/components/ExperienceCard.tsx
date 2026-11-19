@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { IdentityImage } from './IdentityImage'
 import { DetailModal } from './DetailModal'
+import { Frame } from './Frame'
 import { getOrgInitials } from '@/lib/initials'
 import type { Experience } from '@/types'
 
@@ -27,6 +28,7 @@ export function ExperienceCard({ item }: { item: Experience }) {
           }
         }}
       >
+        <Frame tier="ii" className="identity-card__frame" contentClassName="identity-card__content">
         <div className="identity-card__photo">
           <IdentityImage src={logoUrl} alt={`${item.company} photo`} initials={getOrgInitials(item.company)} size="card" />
           {photoUrl && (
@@ -58,6 +60,7 @@ export function ExperienceCard({ item }: { item: Experience }) {
             </div>
           )}
         </div>
+        </Frame>
       </article>
       {detailOpen && (
         <DetailModal

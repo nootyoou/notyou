@@ -335,7 +335,10 @@ body.passion-fixed-lock {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px;
+  /* bottom space keeps the device clear of the floating bottom nav */
+  padding: 24px 24px 104px;
+  /* size the device from the real space left between header and bottom nav */
+  container-type: size;
   box-sizing: border-box;
 }
 .passion-box {
@@ -1276,4 +1279,500 @@ body.passion-fixed-lock {
   stroke-width: 16px;
   stroke-linecap: square;
   transition: stroke-dashoffset 0.15s ease-out;
+}
+
+/* ── Hero device frame: monitor (desktop) / tablet / phone ── */
+.passion-device-wrap {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+.passion-device {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: min(860px, calc((100cqh - 140px) * 16 / 9 + 48px));
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.passion-device__body {
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--p-surface);
+  border: 3px solid var(--p-border);
+  padding: 18px 18px 30px;
+  box-shadow: 6px 6px 0 var(--p-shadow-tint);
+  transition: box-shadow 0.3s ease, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.passion-device:hover .passion-device__body {
+  transform: translateY(-6px);
+  box-shadow: 8px 8px 0 var(--p-shadow-tint-strong), 10px 10px 0 rgba(0, 0, 0, 0.15);
+}
+.passion-device__screen {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  aspect-ratio: 16 / 9;
+  box-sizing: border-box;
+  border: 3px solid var(--p-border);
+  background: var(--p-bg);
+  overflow: hidden;
+}
+/* Photo fills the whole screen; text sits on top of it. */
+.passion-device__screen .passion-hero__img,
+.passion-device__screen .passion-image-fallback {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+  object-fit: cover;
+  font-size: 96px;
+}
+.passion-device__screen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.35) 45%, transparent 75%),
+    linear-gradient(to top, rgba(0, 0, 0, 0.5) 0%, transparent 35%);
+  pointer-events: none;
+}
+/* -- Game main-menu overlay inside the screen -- */
+.passion-menu {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 22px 26px;
+  color: #fff;
+}
+.passion-menu__title {
+  align-self: flex-start;
+  max-width: 60%;
+}
+.passion-device__screen .passion-hero__greeting {
+  color: #fff;
+  font-size: 18px;
+  line-height: 1.1;
+  margin: 0;
+  letter-spacing: 1px;
+  width: fit-content; /* underline below follows the word's width */
+}
+.passion-device__screen .passion-hero__greeting::after {
+  content: '';
+  display: block;
+  width: 100%;
+  height: 3px;
+  margin-top: 6px;
+  background: var(--p-border);
+}
+.passion-device__screen .passion-hero__subtitle {
+  max-width: 220px;
+  font-size: 11px;
+  margin-top: 6px;
+  color: rgba(255, 255, 255, 0.8);
+}
+.passion-device__screen .passion-hero__quote {
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.7);
+  max-width: 260px;
+}
+.passion-menu__list {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  margin-top: auto;
+}
+.passion-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px 5px 8px;
+  border: 2px solid transparent;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.75);
+  font-family: var(--p-font-heading);
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+.passion-menu__cursor {
+  font-size: 9px;
+  opacity: 0;
+}
+.passion-menu__item--active {
+  background: var(--p-border);
+  border-color: #fff;
+  color: #fff;
+  transform: translateX(6px);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.45);
+}
+.passion-menu__item--active .passion-menu__cursor {
+  opacity: 1;
+  animation: passionMenuBlink 0.8s steps(2, start) infinite;
+}
+.passion-menu__item:focus-visible {
+  outline: 2px dashed #fff;
+  outline-offset: 2px;
+}
+@keyframes passionMenuBlink {
+  to {
+    visibility: hidden;
+  }
+}
+.passion-menu__footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+}
+.passion-menu__footer p {
+  margin: 0;
+}
+.passion-device__camera {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  background: var(--p-border);
+}
+.passion-device__home {
+  display: none;
+}
+.passion-device__neck {
+  width: 80px;
+  height: 44px;
+  background: var(--p-surface);
+  border-left: 3px solid var(--p-border);
+  border-right: 3px solid var(--p-border);
+}
+.passion-device__base {
+  width: 280px;
+  height: 14px;
+  background: var(--p-surface);
+  border: 3px solid var(--p-border);
+  box-shadow: 6px 6px 0 var(--p-shadow-tint);
+}
+.passion-device__front {
+  display: none;
+}
+/* Desktop: laptop — square lid + hinge, keyboard deck seen in perspective */
+@media (min-width: 1025px) {
+  .passion-device {
+    --deck-tilt: perspective(700px) rotateX(62deg);
+    max-width: min(820px, calc((100cqh - 110px) * 16 / 9 + 32px));
+  }
+  .passion-device__body {
+    padding: 16px 16px 14px;
+  }
+  .passion-device__camera {
+    top: 6px;
+    width: 6px;
+  }
+  /* hinge strip between lid and deck */
+  .passion-device__neck {
+    display: block;
+    width: 100%;
+    height: 8px;
+    box-sizing: border-box;
+    background: var(--p-border);
+    border: none;
+  }
+  /* keyboard deck: a flat slab tilted back so it reads as a trapezoid */
+  .passion-device__base {
+    position: relative;
+    width: 100%; /* back edge = lid width; perspective widens the front */
+    height: 120px;
+    margin-bottom: -44px; /* reclaim the space the tilt visually removes (front face included) */
+    box-sizing: border-box;
+    transform-origin: top center;
+    transform: var(--deck-tilt);
+    transition: box-shadow 0.3s ease, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  /* key grid */
+  .passion-device__base::before {
+    content: '';
+    position: absolute;
+    top: 12px;
+    left: 9%;
+    right: 9%;
+    height: 48%;
+    border: 2px solid var(--p-border);
+    background:
+      repeating-linear-gradient(90deg, var(--p-border) 0 2px, transparent 2px 10%),
+      repeating-linear-gradient(0deg, var(--p-border) 0 2px, transparent 2px 33.333%);
+    opacity: 0.55;
+  }
+  /* trackpad */
+  .passion-device__base::after {
+    content: '';
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    width: 26%;
+    height: 26%;
+    transform: translateX(-50%);
+    border: 2px solid var(--p-border);
+    opacity: 0.7;
+  }
+  /* hover: lid, hinge and deck rise together */
+  .passion-device__neck {
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .passion-device:hover .passion-device__neck {
+    transform: translateY(-6px);
+  }
+  .passion-device:hover .passion-device__base {
+    transform: translateY(-6px) var(--deck-tilt);
+    box-shadow: 8px 8px 0 var(--p-shadow-tint-strong), 10px 10px 0 rgba(0, 0, 0, 0.15);
+  }
+  /* thickness: the base's front face, folded down from the deck's front edge in the same
+     3D space, so its corners always line up exactly with the deck */
+  .passion-device__base {
+    transform-style: preserve-3d;
+  }
+  .passion-device__front {
+    display: block;
+    position: absolute;
+    top: 100%;
+    left: -3px;
+    right: -3px;
+    height: 14px;
+    box-sizing: border-box;
+    background: var(--p-surface);
+    border: 3px solid var(--p-border);
+    transform-origin: top center;
+    transform: rotateX(-90deg);
+  }
+  /* finger scoop in the middle of the front edge */
+  .passion-device__front::before {
+    content: '';
+    position: absolute;
+    top: -3px;
+    left: 50%;
+    width: 70px;
+    height: 6px;
+    margin-left: -35px;
+    background: var(--p-border);
+  }
+  /* block drop shadow (right + bottom) for the whole keyboard, matching the lid's.
+     Applied on a wrapper: a filter on the 3D deck itself would flatten its front face. */
+  .passion-device__deck {
+    /* extra horizontal room: the perspective makes the deck's front wider than this box,
+       and the browser clips the drop-shadow filter to the box + padding */
+    align-self: stretch;
+    margin: 0 -14%;
+    padding: 0 14% 12px;
+    margin-bottom: -12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    filter: url(#passion-deck-shadow);
+  }
+  .passion-device:hover .passion-device__deck {
+    filter: url(#passion-deck-shadow-hover);
+  }
+  /* lid thickness: a solid edge strip along the top of the lid */
+  .passion-device__body {
+    border-top-width: 6px;
+  }
+  /* the deck sits on the base, so it no longer casts its own block shadow */
+  .passion-device__base,
+  .passion-device:hover .passion-device__base {
+    box-shadow: none;
+  }
+}
+/* Tablet */
+@media (min-width: 641px) and (max-width: 1024px) {
+  .passion-device {
+    max-width: min(600px, calc((100cqh - 76px) * 4 / 3 + 48px));
+  }
+  .passion-device__body {
+    padding: 26px 18px;
+  }
+  .passion-device__camera {
+    top: 10px;
+  }
+  .passion-device__screen {
+    aspect-ratio: 4 / 3;
+  }
+  .passion-device__neck,
+  .passion-device__base {
+    display: none;
+  }
+}
+/* Phone */
+@media (max-width: 640px) {
+  .passion-device {
+    max-width: min(300px, 78vw, calc((100cqh - 72px) / 2 + 26px));
+  }
+  .passion-device__body {
+    padding: 24px 10px 28px;
+  }
+  .passion-device__camera {
+    top: 9px;
+    width: 44px;
+    height: 6px;
+    margin-left: -22px;
+  }
+  .passion-device__screen {
+    aspect-ratio: 9 / 18;
+  }
+  .passion-device__neck,
+  .passion-device__base {
+    display: none;
+  }
+}
+@media (min-width: 641px) and (max-width: 1024px) {
+  .passion-menu {
+    padding: 18px;
+  }
+}
+@media (max-width: 640px) {
+  .passion-menu {
+    padding: 22px 14px 16px;
+  }
+  .passion-menu__title {
+    max-width: 100%;
+  }
+  .passion-menu__item {
+    font-size: 12px;
+  }
+}
+/* Tablet & phone: every menu item looks the same, no selected state */
+@media (max-width: 1024px) {
+  .passion-menu__item,
+  .passion-menu__item--active {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    transform: none;
+    color: #fff;
+  }
+  .passion-menu__cursor {
+    display: none;
+  }
+}
+
+/* ── Tablet & phone: same hardware language as the laptop ──
+   solid edge = device thickness, then the usual tinted block shadow */
+@media (max-width: 1024px) {
+  .passion-device__body {
+    border-top-width: 3px;
+    box-shadow: 4px 4px 0 var(--p-border), 10px 10px 0 var(--p-shadow-tint);
+  }
+  .passion-device:hover .passion-device__body {
+    box-shadow: 4px 4px 0 var(--p-border), 13px 13px 0 var(--p-shadow-tint-strong);
+  }
+  /* physical buttons sticking out of the frame: outlined keys like the laptop parts.
+     Every key has its own full outline so it reads as a separate part, not part of the body.
+     Keys on the right sit past the 4px thickness edge. */
+  .passion-device__body::before,
+  .passion-device__body::after {
+    content: '';
+    position: absolute;
+    box-sizing: border-box;
+    background: var(--p-surface);
+    border: 3px solid var(--p-border);
+  }
+}
+
+/* Tablet: landscape slate, camera on the long bezel, power on top, volume on the right */
+@media (min-width: 641px) and (max-width: 1024px) {
+  .passion-device__body {
+    padding: 22px 30px;
+  }
+  .passion-device__camera {
+    top: 50%;
+    left: 11px;
+    width: 8px;
+    height: 8px;
+    margin: -4px 0 0;
+    box-shadow: 0 0 0 3px var(--p-surface), 0 0 0 5px var(--p-border);
+  }
+  /* power key on the top edge */
+  .passion-device__body::before {
+    top: -10px;
+    right: 16%;
+    width: 44px;
+    height: 10px;
+  }
+  /* volume rocker on the right edge, outside the thickness edge */
+  .passion-device__body::after {
+    top: 16%;
+    right: -14px;
+    width: 10px;
+    height: 56px;
+  }
+  /* speaker grilles on both short bezels */
+  .passion-device__home {
+    display: block;
+    position: absolute;
+    top: 50%;
+    right: 11px;
+    width: 6px;
+    height: 40px;
+    margin-top: -20px;
+    background: repeating-linear-gradient(0deg, var(--p-border) 0 3px, transparent 3px 7px);
+    opacity: 0.7;
+    border: none;
+    border-radius: 0;
+  }
+}
+
+/* Phone: tall slab, punch-hole pill, side keys, earpiece */
+@media (max-width: 640px) {
+  .passion-device__body {
+    padding: 30px 9px 22px;
+  }
+  /* earpiece slot + front camera, as one hardware pill */
+  .passion-device__camera {
+    top: 11px;
+    width: 56px;
+    height: 8px;
+    margin-left: -28px;
+    background:
+      linear-gradient(var(--p-border), var(--p-border)) left center / 40px 4px no-repeat,
+      linear-gradient(var(--p-border), var(--p-border)) right center / 8px 8px no-repeat;
+  }
+  /* power key, right edge, outside the thickness edge */
+  .passion-device__body::before {
+    top: 24%;
+    right: -14px;
+    width: 10px;
+    height: 44px;
+  }
+  /* volume keys, left edge: two keys, the second drawn with an outline shadow */
+  .passion-device__body::after {
+    top: 16%;
+    left: -10px;
+    width: 10px;
+    height: 30px;
+    box-shadow:
+      0 40px 0 -3px var(--p-surface),
+      0 40px 0 0 var(--p-border);
+  }
+  /* bottom bezel: charging port */
+  .passion-device__home {
+    display: block;
+    position: absolute;
+    bottom: 8px;
+    left: 50%;
+    width: 30px;
+    height: 5px;
+    margin-left: -15px;
+    background: var(--p-border);
+    border: none;
+    border-radius: 0;
+  }
 }

@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { IdentityImage } from './IdentityImage'
 import { DetailModal } from './DetailModal'
+import { Frame } from './Frame'
 import { getOrgInitials } from '@/lib/initials'
 import type { Education } from '@/types'
 
@@ -27,6 +28,7 @@ export function EducationCard({ item }: { item: Education }) {
           }
         }}
       >
+        <Frame tier="ii" className="identity-card__frame" contentClassName="identity-card__content">
         <div className="identity-card__photo">
           <IdentityImage src={photoUrl} alt={`${item.institution} photo`} initials={getOrgInitials(item.institution)} size="card" />
           {logoUrl && (
@@ -42,6 +44,7 @@ export function EducationCard({ item }: { item: Education }) {
           {degreeField && <div className="identity-card__meta">{degreeField}</div>}
           <div className="identity-card__subheader">{dateRange}</div>
         </div>
+        </Frame>
       </article>
       {detailOpen && (
         <DetailModal

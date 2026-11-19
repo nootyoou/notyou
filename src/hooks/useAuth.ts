@@ -1,25 +1,44 @@
 import { useEffect, useState } from 'react'
-import { adminLogin, adminLogout, getCurrentSession, type AdminSession } from '@/lib/auth'
+import type { Session } from '@supabase/supabase-js'
+import { supabase } from '@/lib/supabase'
+import { adminLogin, adminLogout, isAdmin } from '@/lib/auth'
 
 export function useAuth() {
-  const [session, setSession] = useState<AdminSession | null>(null)
+  const [session, setSession] = useState<Session | null>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    setSession(getCurrentSession())
-    setLoading(false)
+    let active = true
+
+    const check = async (s: Session | null) => {
+      const ok = s ? await isAdmin() : false
+      if (!active) return
+      setSession(ok ? s : null)
+      setLoading(false)
+    }
+
+    supabase.auth.getSession().then(({ data }) => check(data.session))
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, s) => {
+      // Defer: calling Supabase inside this callback can deadlock the client.
+      setTimeout(() => check(s), 0)
+    })
+
+    return () => {
+      active = false
+      sub.subscription.unsubscribe()
+    }
   }, [])
 
-  const login = async (username: string, password: string) => {
-    const result = await adminLogin(username, password)
+  const login = async (email: string, password: string) => {
+    const result = await adminLogin(email, password)
     setSession(result)
     return result
   }
 
-  const logout = () => {
-    adminLogout()
+  const logout = async () => {
+    await adminLogout()
     setSession(null)
   }
 
-  return { user: session, loading, isAuthenticated: !!session, login, logout }
+  return { user: session?.user ?? null, loading, isAuthenticated: !!session, login, logout }
 }

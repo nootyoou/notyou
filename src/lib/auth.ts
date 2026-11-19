@@ -1,46 +1,26 @@
+import type { Session } from '@supabase/supabase-js'
 import { supabase } from '@/lib/supabase'
 
-const SESSION_KEY = 'admin_session'
-const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000 // 7 days
+// Login goes through Supabase Auth so every request carries a signed JWT.
+// Write access is enforced by RLS (public.is_admin()), not by this file —
+// the checks here only decide what the UI shows.
 
-export interface AdminSession {
-  id: string
-  username: string
-  loggedInAt: number
+export async function isAdmin(): Promise<boolean> {
+  const { data, error } = await supabase.rpc('is_admin')
+  return !error && data === true
 }
 
-export async function adminLogin(username: string, password: string): Promise<AdminSession> {
-  const { data, error } = await supabase.rpc('verify_admin_login', {
-    p_username: username,
-    p_password: password,
-  })
-  if (error) throw error
+export async function adminLogin(email: string, password: string): Promise<Session> {
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password })
+  if (error || !data.session) throw error ?? new Error('Login failed')
 
-  const row = data?.[0]
-  if (!row) throw new Error('Invalid username or password')
-
-  const session: AdminSession = { id: row.id, username: row.username, loggedInAt: Date.now() }
-  localStorage.setItem(SESSION_KEY, JSON.stringify(session))
-  return session
-}
-
-export function adminLogout() {
-  localStorage.removeItem(SESSION_KEY)
-}
-
-export function getCurrentSession(): AdminSession | null {
-  const raw = localStorage.getItem(SESSION_KEY)
-  if (!raw) return null
-
-  try {
-    const session = JSON.parse(raw) as AdminSession
-    if (Date.now() - session.loggedInAt > SESSION_TTL_MS) {
-      localStorage.removeItem(SESSION_KEY)
-      return null
-    }
-    return session
-  } catch {
-    localStorage.removeItem(SESSION_KEY)
-    return null
+  if (!(await isAdmin())) {
+    await supabase.auth.signOut()
+    throw new Error('This account is not an admin')
   }
+  return data.session
+}
+
+export async function adminLogout() {
+  await supabase.auth.signOut()
 }

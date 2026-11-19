@@ -7,7 +7,7 @@ interface UseHeaderScrollReturn {
 }
 
 export function useHeaderScroll(): UseHeaderScrollReturn {
-  const [scrollPosition, setScrollPosition] = useState<number>(0);
+  const [scrollPosition, setScrollPosition] = useState<number>(() => window.scrollY);
   const [isHeaderVisible, setIsHeaderVisible] = useState<boolean>(true);
 
   useEffect(() => {
@@ -20,6 +20,7 @@ export function useHeaderScroll(): UseHeaderScrollReturn {
       lastScrollY = currentScrollY;
     };
 
+    handleScroll(); // sync with a restored / pre-existing scroll position
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);

@@ -112,7 +112,17 @@ export default function PassionPage() {
   const renderSection = (id: string) => {
     switch (id) {
       case 'hero':
-        return <HeroSection content={pageContent} name={profile?.name || ''} />
+        return (
+          <HeroSection
+            content={pageContent}
+            name={profile?.name || ''}
+            menuItems={SECTIONS.slice(1).map((section, i) => ({
+              id: section.id,
+              label: section.label,
+              onSelect: () => goTo(i + 1, 1),
+            }))}
+          />
+        )
       case 'leadership':
         return (
           <LeadershipSection

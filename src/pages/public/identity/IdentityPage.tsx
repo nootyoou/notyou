@@ -8,11 +8,16 @@ import { useTheme } from '@/contexts/ThemeContext'
 import { ChibiIdentity, CHIBI_IMAGE_URLS } from './components/ChibiIdentity'
 import { GalleryBackground } from './components/GalleryBackground'
 import { IdentityLoader } from './components/IdentityLoader'
+import { SketchFilters } from './components/SketchFilters'
 import { usePageReady } from '@/hooks/usePageReady'
 import './identity.css'
 
 const CHIBI_FOOTER_OFFSET = 0
 const BANNER_DURATION_MS = 10000
+/** Entrance: the header and everything in front, then the frames behind. Matches "Entrance" in identity.css. */
+const FRONT_MS = 4300
+const FRAMES_MS = 2600
+const SKETCH_MS = 1300
 
 export default function IdentityPage() {
   const { education, experience, languages, loading } = useIdentitySections()
@@ -20,6 +25,7 @@ export default function IdentityPage() {
   const { theme } = useTheme()
   const scrollerRef = useRef<HTMLDivElement>(null)
   const [showBanner, setShowBanner] = useState(true)
+  const [sketching, setSketching] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
 
   const imageUrls = useMemo(
     () => [profile?.photo_url, profile?.photo_url_dark, ...CHIBI_IMAGE_URLS].filter((u): u is string => Boolean(u)),
@@ -35,6 +41,12 @@ export default function IdentityPage() {
     document.body.classList.add('identity-hscroll-lock')
     return () => document.body.classList.remove('identity-hscroll-lock')
   }, [])
+
+  useEffect(() => {
+    if (!ready || !sketching) return
+    const id = window.setTimeout(() => setSketching(false), FRONT_MS + FRAMES_MS + SKETCH_MS)
+    return () => window.clearTimeout(id)
+  }, [ready, sketching])
 
   useEffect(() => {
     if (!ready) return
@@ -57,7 +69,6 @@ export default function IdentityPage() {
   if (!ready) {
     return (
       <div className="identity-page identity-page--hscroll">
-        <Header pageType="identity" />
         <div className="identity-loader">
           <IdentityLoader progress={progress} />
         </div>
@@ -66,7 +77,8 @@ export default function IdentityPage() {
   }
 
   return (
-    <div className="identity-page identity-page--hscroll">
+    <div className={`identity-page identity-page--hscroll${sketching ? ' is-sketching' : ''}`}>
+      {sketching && <SketchFilters />}
       <Header pageType="identity" />
       <div className="identity-banner-slot">
         {showBanner && (
@@ -77,7 +89,7 @@ export default function IdentityPage() {
           </div>
         )}
       </div>
-      <GalleryBackground scrollerRef={scrollerRef} />
+      <GalleryBackground scrollerRef={scrollerRef} entranceDelay={FRONT_MS} entranceMs={FRAMES_MS} />
       <div className="identity-main">
         <div ref={scrollerRef} className="identity-scroller">
           <div className="identity-panel identity-panel--fixed">

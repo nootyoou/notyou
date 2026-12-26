@@ -139,7 +139,6 @@ body.identity-hscroll-lock {
   border-radius: 50%;
   flex-shrink: 0;
   cursor: pointer;
-  animation: publicScaleFade 0.6s ease-out both;
 }
 .identity-hero__photo-skeleton {
   width: 280px;
@@ -159,7 +158,6 @@ body.identity-hscroll-lock {
   font-size: 32px;
   font-weight: 700;
   letter-spacing: 0.5px;
-  animation: publicFadeSlideUp 0.6s ease-out 100ms both;
 }
 .identity-hero__description {
   font-family: var(--i-font-body);
@@ -168,14 +166,12 @@ body.identity-hscroll-lock {
   line-height: 1.6;
   color: var(--i-sub);
   margin: 0;
-  animation: publicFadeSlideUp 0.6s ease-out 150ms both;
 }
 .identity-hero__buttons {
   display: flex;
   gap: 12px;
   flex-wrap: wrap;
   justify-content: flex-start;
-  animation: publicFadeSlideUp 0.6s ease-out 200ms both;
 }
 .identity-button {
   position: relative;
@@ -1005,7 +1001,6 @@ body.identity-hscroll-lock {
   transition: opacity 1.4s ease, transform 1.4s ease, filter 1.4s ease;
   transition-delay: var(--eye-delay);
 }
-.gallery-bg__icon img,
 .gallery-bg__icon svg {
   width: 100%;
   height: 100%;
@@ -1702,4 +1697,238 @@ body.identity-hscroll-lock {
 }
 @media (max-width: 640px) {
   .identity-card__badge--logo img { padding: 0; }
+}
+
+/* ================= Entrance: sketch becomes real =================
+   .is-sketching is on the page only while it plays (IdentityPage.tsx). Every element is
+   drawn from left to right in thin pencil and then thickens into itself, step by step
+   (SketchFilters.tsx). Order: header, hero from left to right, chibi, frames behind. */
+.sketch-filters {
+  position: absolute;
+}
+@keyframes sketchDraw {
+  from {
+    clip-path: inset(-20px calc(100% + 20px) -20px -20px);
+    opacity: 0; /* nothing at all may show before its turn */
+  }
+  1% {
+    opacity: 1;
+  }
+  to {
+    clip-path: inset(-20px -20px -20px -20px);
+  }
+}
+@keyframes sketchInk {
+  0%,
+  22% {
+    filter: url(#sketch-ink-1);
+  }
+  40% {
+    filter: url(#sketch-ink-2);
+  }
+  55% {
+    filter: url(#sketch-ink-1);
+  }
+  72% {
+    filter: url(#sketch-ink-3);
+  }
+  88%,
+  100% {
+    filter: url(#sketch-ink-4);
+  }
+}
+@keyframes sketchText {
+  0%,
+  22% {
+    filter: url(#sketch-text-1);
+  }
+  40% {
+    filter: url(#sketch-text-2);
+  }
+  55% {
+    filter: url(#sketch-text-1);
+  }
+  72% {
+    filter: url(#sketch-text-3);
+  }
+  88%,
+  100% {
+    filter: url(#sketch-text-4);
+  }
+}
+.is-sketching .identity-hero__photo-ring,
+.is-sketching .identity-hero__name,
+.is-sketching .identity-button,
+.is-sketching .identity-chibi-anchor,
+.is-sketching .gallery-bg__item--entering,
+.is-sketching .theme-toggle,
+.is-sketching .mobile-menu-button {
+  animation:
+    sketchDraw 0.7s var(--sketch-delay, 0s) ease-in-out backwards,
+    sketchInk 1.3s var(--sketch-delay, 0s); /* before its turn the clip hides it, no filter needed */
+}
+.is-sketching .header-brand,
+.is-sketching .header-nav .nav-link,
+.is-sketching .identity-hero__description,
+.is-sketching .identity-banner {
+  animation:
+    sketchDraw 0.7s var(--sketch-delay, 0s) ease-in-out backwards,
+    sketchText 1.3s var(--sketch-delay, 0s);
+}
+/* the wall behind stays empty until the front is finished (FRONT_MS in IdentityPage.tsx) */
+.is-sketching .gallery-bg {
+  animation: sketchWait 4.3s step-end;
+}
+@keyframes sketchWait {
+  from {
+    visibility: hidden;
+  }
+}
+/* the header bar with its double line: one stroke across the screen */
+.is-sketching .header-identity {
+  animation: sketchDraw 0.8s cubic-bezier(0.6, 0, 0.3, 1) backwards;
+}
+.is-sketching .header-brand {
+  --sketch-delay: 0.25s;
+}
+.is-sketching .header-nav li:nth-child(1) {
+  --sketch-delay: 0.55s;
+}
+.is-sketching .header-nav li:nth-child(2) {
+  --sketch-delay: 0.7s;
+}
+.is-sketching .header-nav li:nth-child(3) {
+  --sketch-delay: 0.85s;
+}
+.is-sketching .header-actions {
+  --sketch-delay: 1s;
+}
+.is-sketching .identity-hero__photo-ring {
+  --sketch-delay: 1.2s;
+}
+.is-sketching .identity-hero__name {
+  --sketch-delay: 1.8s;
+}
+.is-sketching .identity-hero__description {
+  --sketch-delay: 2.15s;
+}
+.is-sketching .identity-button {
+  --sketch-delay: 2.5s;
+}
+.is-sketching .identity-button + .identity-button {
+  --sketch-delay: 2.7s;
+}
+.is-sketching .identity-chibi-anchor {
+  --sketch-delay: 3s;
+}
+.is-sketching .identity-banner {
+  --sketch-delay: 3.3s;
+}
+
+/* ================= Modal: drawn and erased =================
+   Same sketch as the page entrance: the picture first, then the placard, then its text.
+   Closing erases them in the opposite order (CLOSE_MS in DetailModal.tsx). */
+.identity-modal-root .sketch-filters {
+  --i-text: #ffffff; /* the pencil is white: the overlay is always dark */
+}
+@keyframes identityOverlayIn {
+  from {
+    background-color: transparent;
+  }
+}
+@keyframes identityOverlayOut {
+  to {
+    background-color: transparent;
+  }
+}
+@keyframes identityFadeIn {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes identityFadeOut {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes sketchErase {
+  from {
+    clip-path: inset(-20px -20px -20px -20px);
+  }
+  99% {
+    opacity: 1;
+  }
+  to {
+    clip-path: inset(-20px calc(100% + 20px) -20px -20px);
+    opacity: 0;
+  }
+}
+@keyframes sketchFadeToInk {
+  0% {
+    filter: url(#sketch-ink-4);
+  }
+  20% {
+    filter: url(#sketch-ink-3);
+  }
+  40% {
+    filter: url(#sketch-ink-2);
+  }
+  60%,
+  100% {
+    filter: url(#sketch-ink-1);
+  }
+}
+.identity-detail-modal {
+  animation: identityOverlayIn 0.35s ease-out;
+}
+.museum-modal__art,
+.museum-modal__placard {
+  animation:
+    sketchDraw 0.7s var(--sketch-delay, 0s) ease-in-out backwards,
+    sketchInk 1.1s var(--sketch-delay, 0s);
+}
+.museum-modal__art {
+  --sketch-delay: 0.15s;
+}
+.museum-modal__placard {
+  --sketch-delay: 0.6s;
+}
+.museum-modal__placard-content > * {
+  animation: sketchDraw 0.6s 1.2s ease-in-out backwards;
+}
+.museum-modal__placard-content > :nth-child(n + 3) {
+  animation-delay: 1.4s;
+}
+.museum-modal .identity-detail-modal__close {
+  animation: identityFadeIn 0.3s 0.5s ease-out backwards;
+}
+.identity-detail-modal.is-closing {
+  pointer-events: none;
+  animation: identityOverlayOut 0.35s 0.4s ease-in both;
+}
+.is-closing .museum-modal__placard-content > * {
+  animation: identityFadeOut 0.2s ease-out both;
+}
+.is-closing .museum-modal__placard {
+  animation:
+    sketchErase 0.45s 0.1s ease-in-out both,
+    sketchFadeToInk 0.45s both;
+}
+.is-closing .museum-modal__art {
+  animation:
+    sketchErase 0.5s 0.22s ease-in-out both,
+    sketchFadeToInk 0.5s both;
+}
+.is-closing .museum-modal .identity-detail-modal__close {
+  animation: identityFadeOut 0.2s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .identity-detail-modal,
+  .museum-modal__art,
+  .museum-modal__placard,
+  .museum-modal__placard-content > *,
+  .museum-modal__placard-content > :nth-child(n + 3),
+  .museum-modal .identity-detail-modal__close {
+    animation: none;
+  }
 }

@@ -11,7 +11,7 @@ export function VoidSection({ onTrigger }: { onTrigger: () => void }) {
           style={{ transform: `rotate(${rotation}deg)` }}
           onClick={onTrigger}
         >
-          NOTYOU
+          NOOTYOOU
         </button>
       </div>
     </div>

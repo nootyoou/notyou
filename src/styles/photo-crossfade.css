@@ -1,0 +1,28 @@
+/* Quick crossfade for <PhotoCrossfade>. The outgoing photo sits on top and fades away.
+   Keep the duration below CLEANUP_MS in PhotoCrossfade.tsx. */
+.photo-fade-in {
+  animation: photoFadeIn 0.3s ease-out both;
+}
+.photo-fade-out {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  animation: photoFadeOut 0.3s ease-in both;
+}
+@keyframes photoFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes photoFadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}

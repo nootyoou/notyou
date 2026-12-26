@@ -2,6 +2,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import { getPersonInitials } from '@/lib/initials'
 import { useTheme } from '@/contexts/ThemeContext'
+import { PhotoCrossfade } from '@/components/common/PhotoCrossfade'
 import { pickThemedImage } from '@/lib/themedImage'
 import { ImageOrInitials } from '../components/ImageOrInitials'
 import { TypedText, useTypewriter } from '../components/TypedText'
@@ -123,13 +124,16 @@ export function HeroSection({ content, name, intro, onOpened }: HeroSectionProps
     <section ref={stageRef} className="intellect-hero" data-state="expanding">
       <div ref={windowRef} className={`intellect-hero__sticky${intro === 'open' ? '' : ' is-closed'}`}>
         <div ref={panelRef} className="intellect-hero__panel">
-          <ImageOrInitials
-            key={photoUrl}
-            src={photoUrl}
-            alt={name}
-            initials={getPersonInitials(name)}
-            className="intellect-hero__img"
-          />
+          <PhotoCrossfade src={photoUrl}>
+            {(src, fadeClass) => (
+              <ImageOrInitials
+                src={src}
+                alt={name}
+                initials={getPersonInitials(name)}
+                className={`intellect-hero__img ${fadeClass}`}
+              />
+            )}
+          </PhotoCrossfade>
           <div className="intellect-hero__shade" aria-hidden="true" />
           <HeroText content={content} active={intro === 'open'} />
         </div>

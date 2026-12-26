@@ -3,7 +3,12 @@ import { useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { IdentityImage } from './IdentityImage'
 import { Frame } from './Frame'
+import { SketchFilters } from './SketchFilters'
+import { useModalClose } from '@/hooks/useModalClose'
 import { stripFraming } from '@/lib/imageFraming'
+
+/** Length of the closing animation ("Modal: drawn and erased" in identity.css). */
+const CLOSE_MS = 750
 
 interface DetailModalProps {
   photoSrc?: string | null
@@ -30,19 +35,22 @@ export function DetailModal({
   description,
   onClose,
 }: DetailModalProps) {
+  const { closing, requestClose } = useModalClose(onClose, CLOSE_MS)
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
+      if (e.key === 'Escape') requestClose()
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [onClose])
+  }, [requestClose])
 
   // Portal to <body> so the modal escapes the page's stacking contexts and sits above
   // the header, chibi and roman numerals. The wrapper re-supplies the identity theme tokens.
   return createPortal(
     <div className="identity-page identity-modal-root">
-    <div className="identity-detail-modal" onClick={onClose}>
+    <SketchFilters />
+    <div className={`identity-detail-modal${closing ? ' is-closing' : ''}`} onClick={requestClose}>
       <div
         className="museum-modal"
         role="dialog"
@@ -50,7 +58,7 @@ export function DetailModal({
         aria-labelledby="identity-detail-modal-title"
         onClick={(e) => e.stopPropagation()}
       >
-        <button type="button" className="identity-detail-modal__close" onClick={onClose} aria-label="Close">
+        <button type="button" className="identity-detail-modal__close" onClick={requestClose} aria-label="Close">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2">
             <line x1="4" y1="4" x2="20" y2="20" />
             <line x1="20" y1="4" x2="4" y2="20" />

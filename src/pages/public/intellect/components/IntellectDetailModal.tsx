@@ -1,9 +1,9 @@
 // src/pages/public/intellect/components/IntellectDetailModal.tsx
-import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { useModalClose } from '@/hooks/useModalClose'
 import { ImageOrInitials } from './ImageOrInitials'
 import { TypedText, useTypewriter } from './TypedText'
-import { stripFraming } from '@/lib/imageFraming'
 
 interface IntellectDetailModalLink {
   label: string
@@ -22,7 +22,8 @@ interface IntellectDetailModalProps {
   onClose: () => void
 }
 
-const CLOSE_MS = 220
+/** Length of the closing animation (intellectModalClose in intellect.css). */
+const CLOSE_MS = 700
 /** Typing starts when the window has opened (intellectModalOpen in intellect.css). */
 const OPEN_MS = 850
 const TYPE_MAX_MS = 2000
@@ -53,7 +54,7 @@ export function IntellectDetailModal({
   const theme = useDocumentTheme()
   const titleId = useId()
   const dialogRef = useRef<HTMLDivElement>(null)
-  const [closing, setClosing] = useState(false)
+  const { closing, requestClose } = useModalClose(onClose, CLOSE_MS)
   const paragraphs = description?.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean) ?? []
 
   // everything is typed in reading order; `turn` hands each text its place in the queue
@@ -68,13 +69,6 @@ export function IntellectDetailModal({
   const typed = (text: string) => <TypedText text={text} from={turn(text)} count={count} />
   /** Chips and buttons: the whole shape appears when its turn comes. */
   const waiting = () => (count >= queued ? '' : ' is-waiting')
-
-  const requestClose = useCallback(() => {
-    if (closing) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return onClose()
-    setClosing(true)
-    window.setTimeout(onClose, CLOSE_MS)
-  }, [closing, onClose])
 
   useEffect(() => {
     const previouslyFocused = document.activeElement as HTMLElement | null
@@ -130,7 +124,6 @@ export function IntellectDetailModal({
             </svg>
           </button>
           <div className="intellect-modal__image-wrap">
-            {imageUrl && <img src={stripFraming(imageUrl)} alt="" aria-hidden="true" className="intellect-modal__image-backdrop" />}
             <ImageOrInitials src={imageUrl} alt={imageAlt} initials={imageInitials} className="intellect-modal__image" framed={false} />
             <span className="intellect-modal__image-shade" aria-hidden="true" />
           </div>

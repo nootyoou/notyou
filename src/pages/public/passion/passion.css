@@ -847,8 +847,7 @@ body.passion-fixed-lock {
   align-items: center;
   justify-content: center;
   padding: 32px;
-  opacity: 0;
-  transition: opacity 300ms ease;
+  animation: passionModalFadeIn 0.3s ease-out;
 }
 [data-theme='dark'] .passion-modal-overlay {
   --pm-surface: #1c0e0e;
@@ -856,31 +855,155 @@ body.passion-fixed-lock {
   --pm-shadow-strong: rgba(239, 68, 68, 0.4);
   --pm-text: #000000;
 }
-.passion-modal-overlay--shown {
-  opacity: 1;
-}
 .passion-modal-card {
   position: relative;
   background: var(--pm-border);
   border: 4px solid var(--pm-surface);
   box-shadow: 10px 10px 0px var(--pm-shadow-strong);
-  max-width: min(920px, 94vw);
-  max-height: 88vh;
-  min-height: min(460px, 80vh);
-  width: 100%;
+  /* The picture is 95% of the card's height. The card is as tall as the screen allows, or
+     lower when a wide picture and the text beside it would not fit the width.
+     --ratio (width / height of the picture) comes from PassionModal.tsx */
+  --vh: 1vh;
+  --text-w: clamp(190px, 24vw, 340px);
+  --gap: 24px;
+  --max-w: min(1500px, 100vw - 64px);
+  --card-h: min(90 * var(--vh), (var(--max-w) - var(--text-w) - var(--gap)) / (var(--ratio) * 0.95 + 0.05));
+  --img-w: calc(var(--card-h) * 0.95 * var(--ratio));
+  width: calc(var(--img-w) + var(--card-h) * 0.05 + var(--text-w) + var(--gap));
+  height: var(--card-h);
+  flex: none;
   display: flex;
   flex-direction: row;
-  align-items: stretch;
-  gap: 32px;
-  padding: 32px;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap);
   box-sizing: border-box;
-  transform: scale(0.92);
-  opacity: 0;
-  transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1), opacity 300ms ease;
+  animation: passionModalOn 0.45s 0.8s linear backwards;
 }
-.passion-modal-overlay--shown .passion-modal-card {
-  transform: scale(1);
-  opacity: 1;
+@supports (height: 1dvh) {
+  .passion-modal-card {
+    --vh: 1dvh;
+  }
+}
+/* the outline, drawn line by line before the screen comes on */
+.passion-modal-card::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  pointer-events: none;
+  --w: 4px;
+  --line: linear-gradient(var(--pm-border) 0 0);
+  background:
+    var(--line) left top / 100% var(--w) no-repeat,
+    var(--line) right top / var(--w) 100% no-repeat,
+    var(--line) right bottom / 100% var(--w) no-repeat,
+    var(--line) left bottom / var(--w) 100% no-repeat;
+  opacity: 0;
+  animation:
+    passionDrawBox 0.8s ease-in-out both,
+    passionModalLines 1.1s step-end;
+}
+.passion-modal-card__image {
+  animation: passionModalFlicker 0.4s 1.1s linear backwards;
+}
+.passion-modal-card__content > * {
+  animation: passionModalFlicker 0.35s 1.4s linear backwards;
+}
+.passion-modal-card__content > :nth-child(2) {
+  animation-delay: 1.55s;
+}
+.passion-modal-card__content > :nth-child(n + 3) {
+  animation-delay: 1.7s;
+}
+.passion-modal-close {
+  animation: passionModalFadeIn 0.2s 1.2s ease-out backwards;
+}
+@keyframes passionModalFadeIn {
+  from {
+    opacity: 0;
+  }
+}
+/* in sight until the card behind it is lit */
+@keyframes passionModalLines {
+  from {
+    opacity: 1;
+  }
+}
+/* the card itself is not faded: the outline on it has to stay in sight */
+@keyframes passionModalOn {
+  0%,
+  24%,
+  44% {
+    background-color: transparent;
+    border-color: transparent;
+    box-shadow: 10px 10px 0 transparent;
+    animation-timing-function: step-end;
+  }
+  12%,
+  34% {
+    background-color: var(--pm-border);
+    border-color: var(--pm-surface);
+    box-shadow: 10px 10px 0 transparent;
+    animation-timing-function: step-end;
+  }
+  60%,
+  100% {
+    background-color: var(--pm-border);
+    border-color: var(--pm-surface);
+    box-shadow: 10px 10px 0 var(--pm-shadow-strong);
+  }
+}
+@keyframes passionModalFlicker {
+  0%,
+  30%,
+  55% {
+    opacity: 0;
+    animation-timing-function: step-end;
+  }
+  15%,
+  42% {
+    opacity: 0.7;
+    animation-timing-function: step-end;
+  }
+  70% {
+    opacity: 1;
+  }
+}
+/* closing: the screen is switched off. The contents cut out, the picture collapses to a
+   bright line and the line shrinks to nothing (CLOSE_MS in PassionModal.tsx) */
+@keyframes passionModalOff {
+  0%,
+  15% {
+    transform: none;
+    filter: none;
+    animation-timing-function: cubic-bezier(0.7, 0, 0.3, 1);
+  }
+  60% {
+    transform: scale(1, 0.012);
+    filter: brightness(2.2);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4);
+  }
+  100% {
+    transform: scale(0, 0.012);
+    filter: brightness(3);
+  }
+}
+@keyframes passionModalFadeOut {
+  to {
+    opacity: 0;
+  }
+}
+.passion-modal-overlay.is-closing {
+  pointer-events: none;
+  animation: passionModalFadeOut 0.2s 0.4s ease-in both;
+}
+.is-closing .passion-modal-card {
+  animation: passionModalOff 0.55s both;
+}
+.is-closing .passion-modal-close,
+.is-closing .passion-modal-card__image,
+.is-closing .passion-modal-card__content {
+  animation: passionModalFadeOut 0.12s linear both;
 }
 .passion-modal-close {
   position: absolute;
@@ -905,27 +1028,18 @@ body.passion-fixed-lock {
   transform: scale(1.1) rotate(90deg);
 }
 .passion-modal-card__image {
-  flex: 1 1 42%;
-  max-width: 42%;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
+  flex: none;
+  width: var(--img-w);
+  height: calc(var(--img-w) / var(--ratio));
 }
 .passion-modal-card__image img,
 .passion-modal-card__image .passion-image-fallback {
-  max-width: 100%;
-  max-height: 100%;
-  width: auto;
-  height: auto;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
   display: block;
 }
 .passion-modal-card__image .passion-image-fallback {
-  width: 100%;
-  height: 100%;
-  min-height: 220px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -934,13 +1048,18 @@ body.passion-fixed-lock {
   color: var(--pm-border);
 }
 .passion-modal-card__content {
-  flex: 1 1 58%;
-  min-width: 0;
+  --fit: 1; /* set by PassionModal.tsx when the text does not fit */
+  flex: none;
+  width: var(--text-w);
+  max-height: 95%;
+  box-sizing: border-box;
+  padding-right: 12px;
   overflow-y: auto;
+  overflow-wrap: break-word;
+  scrollbar-width: thin;
   color: var(--pm-text);
   display: flex;
   flex-direction: column;
-  justify-content: center;
   gap: 0;
 }
 .passion-modal-card__heading {
@@ -949,16 +1068,16 @@ body.passion-fixed-lock {
   gap: 12px;
 }
 .passion-modal-title {
-  font-size: 22px;
+  font-size: calc(22px * var(--fit));
   text-transform: uppercase;
   line-height: 1.3;
   color: var(--pm-text);
 }
 .passion-modal-subtitle {
   display: inline-block;
-  margin-top: 12px;
+  margin-top: calc(12px * var(--fit));
   font-family: var(--p-font-heading);
-  font-size: 11px;
+  font-size: calc(11px * var(--fit));
   text-transform: uppercase;
   letter-spacing: 0.5px;
   background: var(--pm-surface);
@@ -968,14 +1087,14 @@ body.passion-fixed-lock {
 }
 .passion-modal-desc {
   font-family: var(--p-font-body);
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--fit));
   line-height: 1.7;
   color: var(--pm-text);
   opacity: 0.85;
-  margin: 18px 0 0;
+  margin: calc(18px * var(--fit)) 0 0;
 }
 .passion-modal-achievements {
-  margin: 18px 0 0;
+  margin: calc(18px * var(--fit)) 0 0;
   padding: 0;
   list-style: none;
   display: flex;
@@ -984,7 +1103,7 @@ body.passion-fixed-lock {
 }
 .passion-modal-achievements li {
   font-family: var(--p-font-body);
-  font-size: 13px;
+  font-size: calc(13px * var(--fit));
   line-height: 1.55;
   color: var(--pm-text);
   display: flex;
@@ -1200,23 +1319,28 @@ body.passion-fixed-lock {
   .passion-contact-panel .footer-passion__box--nav {
     max-width: 300px;
   }
+  .passion-modal-overlay {
+    padding: 20px;
+  }
   .passion-modal-card {
+    /* the picture is 95% of the card's width; a very tall one makes the card narrower,
+       so that some room is left for the text below */
+    --card-w: min(100vw - 40px, (92 * var(--vh) - 150px) * var(--ratio) / 0.95);
+    --img-w: calc(var(--card-w) * 0.95);
+    width: var(--card-w);
+    height: auto;
+    max-height: calc(92 * var(--vh));
     flex-direction: column;
-    padding: 22px;
-    gap: 20px;
-    max-height: 92vh;
-    min-height: 0;
-  }
-  .passion-modal-card__image {
-    max-width: 100%;
-    flex: 0 0 auto;
-  }
-  .passion-modal-card__image img,
-  .passion-modal-card__image .passion-image-fallback {
-    max-height: 34vh;
+    justify-content: flex-start;
+    gap: 14px;
+    padding: calc(var(--card-w) * 0.025 - 4px) 0 14px;
   }
   .passion-modal-card__content {
-    justify-content: flex-start;
+    flex: 0 1 auto;
+    width: var(--img-w);
+    min-height: 0;
+    max-height: none;
+    padding: 0 6px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1230,15 +1354,19 @@ body.passion-fixed-lock {
   .passion-dust__group--settle-fwd,
   .passion-dust__group--settle-back,
   .passion-dust__dot,
-  .passion-floating-nav__arrow svg {
+  .passion-floating-nav__arrow svg,
+  .passion-modal-overlay,
+  .passion-modal-card,
+  .passion-modal-card::before,
+  .passion-modal-card__image,
+  .passion-modal-card__content > :nth-child(n),
+  .passion-modal-close {
     animation: none;
   }
   .passion-box,
   .passion-leadership-card,
   .passion-creative-tile,
   .passion-panel.passion-scatter-active .passion-scatterable,
-  .passion-modal-overlay,
-  .passion-modal-card,
   .passion-contact-panel .footer-passion__box {
     transition: none;
   }
@@ -1961,4 +2089,113 @@ body.passion-fixed-lock {
 }
 .is-intro-boot .passion-floating-nav {
   animation: passionFlicker 0.6s 2.45s linear backwards;
+}
+
+/* -- Header: same entrance as the device. Outlines are drawn first, then the bar fills in
+   and the labels flicker on. (!important: Header.tsx sets the shadow inline.) -- */
+.is-intro-draw .header-passion,
+.is-intro-draw .header-passion .header-nav .nav-link {
+  position: relative;
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none !important;
+}
+/* the four sides as thin strips on the border, growing one after the other */
+.is-intro-draw .header-passion::before,
+.is-intro-draw .header-passion .header-nav .nav-link::before {
+  --line: linear-gradient(var(--border), var(--border));
+  --w: 3px;
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--w));
+  pointer-events: none;
+  background:
+    var(--line) left top / 100% var(--w) no-repeat,
+    var(--line) right top / var(--w) 100% no-repeat,
+    var(--line) right bottom / 100% var(--w) no-repeat,
+    var(--line) left bottom / var(--w) 100% no-repeat;
+  animation: passionDrawBox 1s ease-in-out both;
+}
+.is-intro-draw .header-passion .header-nav .nav-link::before {
+  --w: 2px;
+  animation-duration: 0.6s;
+  animation-delay: 0.7s;
+}
+.is-intro-draw .header-nav li:nth-child(2) .nav-link::before {
+  animation-delay: 0.95s;
+}
+.is-intro-draw .header-nav li:nth-child(3) .nav-link::before {
+  animation-delay: 1.2s;
+}
+@keyframes passionDrawBox {
+  0% {
+    background-size: 0 var(--w), var(--w) 0, 0 var(--w), var(--w) 0;
+  }
+  35% {
+    background-size: 100% var(--w), var(--w) 0, 0 var(--w), var(--w) 0;
+  }
+  50% {
+    background-size: 100% var(--w), var(--w) 100%, 0 var(--w), var(--w) 0;
+  }
+  85% {
+    background-size: 100% var(--w), var(--w) 100%, 100% var(--w), var(--w) 0;
+  }
+  100% {
+    background-size: 100% var(--w), var(--w) 100%, 100% var(--w), var(--w) 100%;
+  }
+}
+/* rounded buttons: their own border, uncovered by a sweep around the middle */
+@property --passion-sweep {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 360deg;
+}
+.is-intro-draw .header-actions > button {
+  background: transparent;
+  -webkit-mask: conic-gradient(from -45deg, #000 var(--passion-sweep), transparent 0);
+  mask: conic-gradient(from -45deg, #000 var(--passion-sweep), transparent 0);
+  animation: passionSweep 0.6s 1.4s ease-in-out backwards;
+}
+@keyframes passionSweep {
+  from {
+    --passion-sweep: 0deg;
+  }
+}
+.is-intro-draw .header-brand,
+.is-intro-draw .header-actions > button > * {
+  opacity: 0;
+}
+.is-intro-draw .header-nav .nav-link {
+  -webkit-text-fill-color: transparent;
+}
+.is-intro-boot .header-passion {
+  animation: passionFill 0.3s ease-out;
+}
+.is-intro-boot .header-brand,
+.is-intro-boot .header-actions > button > * {
+  animation: passionFlicker 0.6s 0.2s linear backwards;
+}
+.is-intro-boot .header-actions > button > * {
+  animation-delay: 0.8s;
+}
+/* only the label flickers, the drawn box stays */
+.is-intro-boot .header-nav .nav-link {
+  animation: passionFlickerLabel 0.6s 0.35s linear backwards;
+}
+.is-intro-boot .header-nav li:nth-child(2) .nav-link {
+  animation-delay: 0.5s;
+}
+.is-intro-boot .header-nav li:nth-child(3) .nav-link {
+  animation-delay: 0.65s;
+}
+@keyframes passionFlickerLabel {
+  0%,
+  32% {
+    -webkit-text-fill-color: transparent;
+  }
+  18%,
+  55%,
+  100% {
+    -webkit-text-fill-color: currentColor;
+  }
 }

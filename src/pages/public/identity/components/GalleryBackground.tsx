@@ -1,7 +1,5 @@
 // src/pages/public/identity/components/GalleryBackground.tsx
-import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
-import { supabase } from '@/lib/supabase'
-import { stripFraming } from '@/lib/imageFraming'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react'
 
 /** Fired by ChibiIdentity: detail = true when the chibi starts raging, false when it lands. */
 export const CHIBI_RAGE_EVENT = 'identity-chibi-rage'
@@ -15,7 +13,6 @@ type BgFrame = {
   h: number
   speed: number
   opacity: number
-  icon: string | null
   glyph: number
   eyeDelay: number // stagger for the icon → eye morph
   blinkDelay: number
@@ -24,7 +21,7 @@ type BgFrame = {
 
 const ASPECTS = [1, 0.75, 1.33, 0.8, 1.25, 0.66, 1.5]
 
-/** Generic fallback glyphs when no skill logos are available. */
+/** What hangs in the frames: code, database, terminal, braces, chart, network. */
 const GLYPHS = [
   <path key="code" d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16" />,
   <g key="db"><ellipse cx="12" cy="6" rx="7" ry="2.5" /><path d="M5 6v12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5" /></g>,
@@ -38,7 +35,7 @@ function rand(a: number, b: number) {
   return a + Math.random() * (b - a)
 }
 
-function generate(count: number, vw: number, vh: number, maxScroll: number, icons: string[]): BgFrame[] {
+function generate(count: number, vw: number, vh: number, maxScroll: number): BgFrame[] {
   const frames: BgFrame[] = []
   for (let i = 0; i < count; i++) {
     const depth = Math.pow(Math.random(), 1.8) // biased toward 0: the farther (center), the more frames
@@ -60,7 +57,6 @@ function generate(count: number, vw: number, vh: number, maxScroll: number, icon
       h,
       speed,
       opacity: 0.05 + depth * 0.4,
-      icon: icons.length ? icons[Math.floor(Math.random() * icons.length)] : null,
       glyph: Math.floor(Math.random() * GLYPHS.length),
       eyeDelay: rand(0, 1800),
       blinkDelay: rand(0, 4),
@@ -82,29 +78,27 @@ function Eye() {
   )
 }
 
-export function GalleryBackground({ scrollerRef }: { scrollerRef: RefObject<HTMLDivElement> }) {
-  const [icons, setIcons] = useState<string[]>([])
+/** Entrance delay (ms) of every frame on the first screen, from left to right; the rest need none. */
+function entranceDelays(frames: BgFrame[], start: number, spread: number): Map<number, number> {
+  const onScreen = frames.filter((f) => f.baseX < window.innerWidth).sort((a, b) => a.baseX - b.baseX)
+  const step = spread / Math.max(1, onScreen.length - 1)
+  return new Map(onScreen.map((f, i) => [f.id, Math.round(start + i * step)]))
+}
+
+interface GalleryBackgroundProps {
+  scrollerRef: RefObject<HTMLDivElement>
+  /** When the first frame appears, and how long until the last one does (ms). */
+  entranceDelay: number
+  entranceMs: number
+}
+
+export function GalleryBackground({ scrollerRef, entranceDelay, entranceMs }: GalleryBackgroundProps) {
   const [frames, setFrames] = useState<BgFrame[]>([])
   const [rage, setRage] = useState(false)
+  const delays = useMemo(() => entranceDelays(frames, entranceDelay, entranceMs), [frames, entranceDelay, entranceMs])
   const nodes = useRef<(HTMLDivElement | null)[]>([])
 
-  // skill logos from the database
-  useEffect(() => {
-    let alive = true
-    supabase
-      .from('skills')
-      .select('image_url')
-      .eq('is_visible', true)
-      .then(({ data }) => {
-        if (!alive || !data) return
-        setIcons(data.map((d) => d.image_url).filter((u): u is string => Boolean(u)))
-      })
-    return () => {
-      alive = false
-    }
-  }, [])
-
-  // (re)scatter on mount, when icons arrive, and on resize — new layout on every refresh
+  // (re)scatter on mount and on resize — new layout on every refresh
   useEffect(() => {
     const build = () => {
       const el = scrollerRef.current
@@ -112,7 +106,7 @@ export function GalleryBackground({ scrollerRef }: { scrollerRef: RefObject<HTML
       const vh = window.innerHeight
       const maxScroll = el ? Math.max(0, el.scrollWidth - el.clientWidth) : vw * 4
       const count = Math.round(Math.min(110, 24 + ((maxScroll + vw) / vw) * 14))
-      setFrames(generate(count, vw, vh, maxScroll, icons))
+      setFrames(generate(count, vw, vh, maxScroll))
     }
     const raf = requestAnimationFrame(build)
     window.addEventListener('resize', build)
@@ -120,10 +114,11 @@ export function GalleryBackground({ scrollerRef }: { scrollerRef: RefObject<HTML
       cancelAnimationFrame(raf)
       window.removeEventListener('resize', build)
     }
-  }, [icons, scrollerRef])
+  }, [scrollerRef])
 
-  // parallax: deeper (center) frames move less
-  useEffect(() => {
+  // parallax: deeper (center) frames move less.
+  // Layout effect: new frames must be in place before they are painted, not at the top left
+  useLayoutEffect(() => {
     const el = scrollerRef.current
     if (!el) return
     let raf = 0
@@ -161,8 +156,15 @@ export function GalleryBackground({ scrollerRef }: { scrollerRef: RefObject<HTML
           ref={(n) => {
             nodes.current[i] = n
           }}
-          className="gallery-bg__item"
-          style={{ width: f.w, height: f.h, '--fade': (1 - f.opacity).toFixed(3) } as CSSProperties}
+          className={`gallery-bg__item${delays.has(f.id) ? ' gallery-bg__item--entering' : ''}`}
+          style={
+            {
+              width: f.w,
+              height: f.h,
+              '--fade': (1 - f.opacity).toFixed(3),
+              '--sketch-delay': `${delays.get(f.id) ?? 0}ms`,
+            } as CSSProperties
+          }
         >
           <div className="frame frame--bg">
             <div className="frame__inner">
@@ -177,13 +179,9 @@ export function GalleryBackground({ scrollerRef }: { scrollerRef: RefObject<HTML
                 }
               >
                 <div className="gallery-bg__icon">
-                  {f.icon ? (
-                    <img src={stripFraming(f.icon)} alt="" loading="lazy" draggable={false} />
-                  ) : (
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                      {GLYPHS[f.glyph]}
-                    </svg>
-                  )}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                    {GLYPHS[f.glyph]}
+                  </svg>
                 </div>
                 <Eye />
               </div>

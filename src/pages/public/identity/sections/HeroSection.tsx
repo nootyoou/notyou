@@ -2,6 +2,7 @@
 import { Link } from 'react-router-dom'
 import { usePublicData } from '@/contexts/PublicDataContext'
 import { useTheme } from '@/contexts/ThemeContext'
+import { PhotoCrossfade } from '@/components/common/PhotoCrossfade'
 import { pickThemedImage } from '@/lib/themedImage'
 import { IdentityImage } from '../components/IdentityImage'
 import { Frame } from '../components/Frame'
@@ -46,7 +47,17 @@ export function HeroSection() {
         }}
       >
         <Frame tier="i" round>
-          <IdentityImage key={photoUrl} src={photoUrl} alt={`${name} profile photo`} initials={getPersonInitials(name || '?')} size="lg" />
+          <PhotoCrossfade src={photoUrl}>
+            {(src, fadeClass) => (
+              <IdentityImage
+                src={src}
+                alt={`${name} profile photo`}
+                initials={getPersonInitials(name || '?')}
+                size="lg"
+                className={fadeClass}
+              />
+            )}
+          </PhotoCrossfade>
         </Frame>
       </div>
       <div className="identity-hero__content">

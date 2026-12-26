@@ -129,10 +129,6 @@ html:has(.intellect-page)::-webkit-scrollbar-thumb:active {
     scrollbar-color: var(--sb-to) var(--sb-track);
   }
 }
-/* long text in the detail modal */
-.intellect-modal__body {
-  scrollbar-color: rgba(255, 255, 255, 0.5) transparent;
-}
 
 /* ===== Background layers: circular gradient, 3D shape ===== */
 .intellect-backdrop,
@@ -639,123 +635,6 @@ html:has(.intellect-page)::-webkit-scrollbar-thumb:active {
   object-fit: cover;
   font-size: 10px;
 }
-.intellect-modal-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-}
-[data-theme='dark'] .intellect-modal-overlay {
-  background: rgba(0, 0, 0, 0.8);
-}
-.intellect-modal {
-  position: relative;
-  display: flex;
-  flex-direction: row;
-  isolation: isolate;
-  border-radius: 28px;
-  box-shadow: 0 0 0 1px var(--lens-rim-soft), 0 30px 80px -20px rgba(4, 10, 30, 0.55);
-  width: min(880px, 94vw);
-  height: min(600px, 82vh);
-  max-height: min(600px, 82vh);
-  overflow: hidden;
-}
-.intellect-modal__close {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  z-index: 3;
-  width: 36px;
-  height: 36px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 0;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.85);
-  color: #1d4ed8;
-  cursor: pointer;
-}
-.intellect-modal__image-wrap {
-  position: relative;
-  width: 42%;
-  height: 100%;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(15, 23, 42, 0.06);
-  overflow: hidden;
-}
-.intellect-modal__image {
-  display: block;
-  max-width: 100%;
-  max-height: 100%;
-  width: auto;
-  height: auto;
-  object-fit: contain;
-}
-.intellect-modal__image-wrap .intellect-image-fallback {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  font-size: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.intellect-modal__body {
-  flex: 1;
-  min-width: 0;
-  height: 100%;
-  padding: 32px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 14px;
-  overflow-y: auto;
-}
-.intellect-modal__heading {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-}
-.intellect-modal__title {
-  font-size: 21px;
-  font-weight: 700;
-}
-.intellect-modal__meta {
-  font-size: 12px;
-  color: var(--it-sub);
-  flex-shrink: 0;
-}
-.intellect-modal__subtitle {
-  font-size: 13px;
-  color: var(--it-sub);
-  margin: 0;
-}
-.intellect-modal__description {
-  font-size: 13px;
-  line-height: 1.7;
-  color: var(--it-sub);
-}
-.intellect-modal__description p {
-  margin: 0;
-}
-.intellect-modal__links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  margin-top: 4px;
-}
 @media (max-width: 1024px) {
   .intellect-main {
     --section-gap: 80px;
@@ -776,24 +655,6 @@ html:has(.intellect-page)::-webkit-scrollbar-thumb:active {
   .intellect-skill-grid,
   .intellect-project-grid {
     grid-template-columns: 1fr;
-  }
-  .intellect-modal-overlay {
-    padding: 16px;
-  }
-  .intellect-modal {
-    flex-direction: column;
-    width: min(420px, 94vw);
-    height: auto;
-    max-height: 88vh;
-  }
-  .intellect-modal__image-wrap {
-    width: 100%;
-    height: auto;
-    max-height: 38vh;
-  }
-  .intellect-modal__body {
-    height: auto;
-    padding: 20px;
   }
 }
 /* ===== Opening: loading box, then the hero out of that box ===== */
@@ -835,24 +696,56 @@ html:has(.intellect-page)::-webkit-scrollbar-thumb:active {
   height: 0.95em;
   background: currentColor;
 }
-
-/* ===== Detail modal v2: glass overlay, blurred image fill, motion ===== */
-.intellect-modal-overlay {
-  background: rgba(238, 243, 251, 0.4);
-  backdrop-filter: blur(14px) saturate(140%);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
-  animation: intellectOverlayIn 0.25s ease-out both;
+.intellect-chip {
+  transition: opacity 0.2s ease;
 }
-[data-theme='dark'] .intellect-modal-overlay {
+
+/* ===== Detail modal =====
+   Tablet and desktop: a 16:9 picture with the text on its lower part.
+   Phone: a glass card, 16:9 picture on top, text below, as tall as the text needs. */
+.intellect-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: none;
+}
+/* the blur is on a layer of its own: on the overlay itself it would keep the glass card
+   inside from seeing the page */
+.intellect-modal-overlay::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(238, 243, 251, 0.4);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+  animation: intellectOverlayIn 0.25s ease-out;
+}
+[data-theme='dark'] .intellect-modal-overlay::before {
   background: rgba(3, 6, 14, 0.5);
 }
 .intellect-modal {
+  /* text over the picture */
+  --it-text: var(--it-hero-ink);
+  --it-sub: var(--it-hero-ink-sub);
+  --it-accent: var(--it-hero-ink);
+  --it-on-accent: rgb(var(--it-hero-shade));
+  --it-chip-bg: rgba(255, 255, 255, 0.14);
+  --it-chip-border: rgba(255, 255, 255, 0.35);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: min(1080px, 100%, 86vh * 16 / 9);
+  aspect-ratio: 16 / 9;
+  border-radius: 28px;
+  color: var(--it-text);
+  box-shadow: 0 0 0 1px var(--lens-rim-soft), 0 30px 80px -20px rgba(4, 10, 30, 0.55);
   animation: intellectModalOpen 0.9s cubic-bezier(0.76, 0, 0.24, 1);
 }
-/* opens like the page: a small box in the middle, the picture zooming out inside it */
-.intellect-modal > .intellect-modal__image-wrap {
-  animation: intellectModalZoom 0.9s cubic-bezier(0.76, 0, 0.24, 1);
-}
+/* the box it opens from */
 .intellect-modal::after {
   content: '';
   position: absolute;
@@ -863,172 +756,29 @@ html:has(.intellect-page)::-webkit-scrollbar-thumb:active {
   opacity: 0;
   animation: intellectModalCover 0.45s ease-in-out;
 }
-.intellect-modal > .intellect-modal__close {
-  animation: intellectOverlayIn 0.3s 0.8s ease-out backwards;
-}
-.intellect-chip {
-  transition: opacity 0.2s ease;
-}
-.intellect-modal .is-waiting {
-  opacity: 0;
-  pointer-events: none;
-}
-.intellect-modal-overlay.is-closing {
-  animation: intellectOverlayOut 0.22s ease-in both;
-}
-.intellect-modal-overlay.is-closing .intellect-modal {
-  animation: intellectModalOut 0.22s ease-in both;
-}
-@keyframes intellectOverlayIn {
-  from { opacity: 0; }
-}
-@keyframes intellectOverlayOut {
-  to { opacity: 0; }
-}
-@keyframes intellectModalOpen {
-  from { clip-path: inset(45% round 0px); }
-  /* past the edges, to leave room for the shadow */
-  to { clip-path: inset(-110px round 28px); }
-}
-@keyframes intellectModalZoom {
-  from { scale: 1.7; }
-}
-@keyframes intellectModalCover {
-  from { opacity: 1; }
-}
-@keyframes intellectModalOut {
-  to { opacity: 0; transform: translateY(8px) scale(0.97); }
-}
-/* image: sharp picture on top of a blurred copy of itself */
 .intellect-modal__image-wrap {
-  background: rgba(15, 23, 42, 0.12);
-}
-.intellect-modal__image-backdrop {
   position: absolute;
-  inset: -10%;
-  width: 120%;
-  height: 120%;
-  object-fit: cover;
-  filter: blur(28px) saturate(140%);
-  opacity: 0.85;
+  inset: 0;
+  overflow: hidden;
+  animation: intellectModalZoom 0.9s cubic-bezier(0.76, 0, 0.24, 1);
 }
 .intellect-modal__image {
-  position: relative;
-  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.intellect-modal__image-wrap .intellect-image-fallback {
+  display: flex;
+  font-size: 72px;
+  /* on a phone the card behind is glass: the initials need their own ground */
+  background: linear-gradient(150deg, #3b82f6 0%, #1e3a8a 60%, #0b1b3f 100%);
+  color: #ffffff;
 }
 .intellect-modal__image-shade {
   position: absolute;
   inset: 0;
-  z-index: 2;
   pointer-events: none;
-  background: linear-gradient(
-    to left,
-    rgba(var(--it-hero-shade), 0.35) 0%,
-    rgba(var(--it-hero-shade), 0.12) 12%,
-    rgba(var(--it-hero-shade), 0) 25%
-  );
-}
-.intellect-modal__description {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-/* link buttons */
-.intellect-modal__links {
-  gap: 10px;
-}
-.intellect-modal__btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 16px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 600;
-  text-decoration: none;
-  color: var(--it-accent);
-  background: var(--it-chip-bg);
-  border: 1px solid var(--it-chip-border);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  transition: opacity 0.2s ease, background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
-}
-.intellect-page .intellect-modal__btn {
-  color: var(--it-accent);
-}
-.intellect-page .intellect-modal__btn--primary {
-  color: #ffffff;
-  background: var(--it-accent);
-  border-color: transparent;
-}
-[data-theme='dark'] .intellect-page .intellect-modal__btn--primary {
-  color: #05070d;
-}
-.intellect-modal__btn:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 6px 18px -6px var(--it-glow);
-}
-.intellect-modal__btn:focus-visible,
-.intellect-modal__close:focus-visible {
-  outline: 2px solid var(--it-glow);
-  outline-offset: 2px;
-}
-@media (max-width: 640px) {
-  .intellect-modal__image-wrap {
-    min-height: 200px;
-  }
-  .intellect-modal__image-shade {
-    background: linear-gradient(
-      to top,
-      rgba(var(--it-hero-shade), 0.35) 0%,
-      rgba(var(--it-hero-shade), 0.12) 12%,
-      rgba(var(--it-hero-shade), 0) 25%
-    );
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .intellect-modal-overlay,
-  .intellect-modal,
-  .intellect-modal::after,
-  .intellect-modal > .intellect-modal__image-wrap,
-  .intellect-modal > .intellect-modal__close {
-    animation: none;
-  }
-}
-
-/* ===== Detail modal v3: hero-style layout — full-bleed image, text over a bottom shade ===== */
-.intellect-modal {
-  --it-text: var(--it-hero-ink);
-  --it-sub: var(--it-hero-ink-sub);
-  --it-accent: var(--it-hero-ink);
-  --it-chip-bg: rgba(255, 255, 255, 0.14);
-  --it-chip-border: rgba(255, 255, 255, 0.35);
-  --it-modal-on-ink: rgb(var(--it-hero-shade));
-  display: block;
-  color: var(--it-hero-ink);
-}
-.intellect-modal > .intellect-modal__image-wrap {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  width: 100%;
-  height: 100%;
-  max-height: none;
-  min-height: 0;
-}
-.intellect-modal__image-wrap > .intellect-modal__image {
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  max-height: none;
-  object-fit: cover;
-  object-position: center 25%;
-}
-.intellect-modal__image-wrap .intellect-image-fallback {
-  font-size: 72px;
-}
-/* bottom shade (same family as the hero, stronger + taller for longer text) */
-.intellect-modal__image-wrap > .intellect-modal__image-shade {
   background: linear-gradient(
     to top,
     rgba(var(--it-hero-shade), 0.9) 0%,
@@ -1040,58 +790,264 @@ html:has(.intellect-page)::-webkit-scrollbar-thumb:active {
     rgba(var(--it-hero-shade), 0) 80%
   );
 }
-.intellect-modal > .intellect-modal__body {
+.intellect-modal__close {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  top: 16px;
+  right: 16px;
+  z-index: 4;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  color: #1d4ed8;
+  cursor: pointer;
+  animation: intellectOverlayIn 0.3s 0.8s ease-out backwards;
+}
+.intellect-modal__body {
+  position: absolute;
+  inset: auto 0 0;
   z-index: 3;
-  height: auto;
+  box-sizing: border-box;
   max-height: 72%;
   padding: 32px 36px 30px;
-  justify-content: flex-end;
+  display: flex;
+  flex-direction: column;
   gap: 12px;
   overflow-y: auto;
   scrollbar-width: thin;
+  scrollbar-color: var(--it-chip-border) transparent;
+}
+.intellect-modal__heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
 }
 .intellect-modal__title {
   font-size: clamp(22px, 3vw, 30px);
+  font-weight: 700;
   line-height: 1.15;
   text-shadow: var(--it-hero-ink-shadow);
 }
-.intellect-modal__meta,
-.intellect-modal__subtitle,
-.intellect-modal__description {
-  color: var(--it-hero-ink-sub);
+.intellect-modal__meta {
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--it-sub);
+}
+.intellect-modal__subtitle {
+  margin: 0;
+  font-size: 13px;
+  color: var(--it-sub);
 }
 .intellect-modal__description {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
   max-width: 68ch;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--it-sub);
+}
+.intellect-modal__description p {
+  margin: 0;
 }
 .intellect-modal .intellect-chip-row {
   margin-top: 0;
 }
-.intellect-page .intellect-modal .intellect-modal__btn {
-  color: var(--it-hero-ink);
+.intellect-modal .intellect-chip {
+  transition: opacity 0.2s ease;
 }
-.intellect-page .intellect-modal .intellect-modal__btn--primary {
-  background: var(--it-hero-ink);
-  color: var(--it-modal-on-ink);
+.intellect-modal__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}
+.intellect-modal__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border: 1px solid var(--it-chip-border);
+  border-radius: 999px;
+  background: var(--it-chip-bg);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: opacity 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+.intellect-page .intellect-modal__btn {
+  color: var(--it-accent);
+}
+.intellect-page .intellect-modal__btn--primary {
+  border-color: transparent;
+  background: var(--it-accent);
+  color: var(--it-on-accent);
 }
 .intellect-modal__btn:hover {
+  transform: translateY(-1px);
   box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.35);
 }
-@media (max-width: 640px) {
-  .intellect-modal {
-    height: 82vh;
-    max-height: 82vh;
-  }
-  .intellect-modal > .intellect-modal__body {
-    max-height: 78%;
-    padding: 20px 18px 18px;
+.intellect-modal__btn:focus-visible,
+.intellect-modal__close:focus-visible {
+  outline: 2px solid var(--it-glow);
+  outline-offset: 2px;
+}
+/* no picture: the initials keep to the upper half, clear of the text */
+@media (min-width: 641px) {
+  .intellect-modal__image-wrap .intellect-image-fallback {
+    box-sizing: border-box;
+    padding-bottom: 26%;
   }
 }
-.intellect-modal > .intellect-modal__close {
-  z-index: 4;
+/* chips and buttons whose text has not been typed yet */
+.intellect-modal .is-waiting {
+  opacity: 0;
+  pointer-events: none;
+}
+@media (max-width: 640px) {
+  .intellect-modal-overlay {
+    padding: 20px;
+  }
+  .intellect-modal-overlay::before {
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+  }
+  .intellect-modal {
+    /* back to the colours of the page: the text is on the card, not on the picture */
+    --it-text: #0a1220;
+    --it-sub: #46506a;
+    --it-accent: #2563eb;
+    --it-on-accent: #ffffff;
+    --it-chip-bg: rgba(37, 99, 235, 0.1);
+    --it-chip-border: rgba(37, 99, 235, 0.3);
+    display: flex;
+    flex-direction: column;
+    width: min(420px, 100%);
+    max-height: calc(100vh - 40px);
+    max-height: calc(100dvh - 40px);
+    aspect-ratio: auto;
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.5));
+    -webkit-backdrop-filter: blur(22px) saturate(170%);
+    backdrop-filter: blur(22px) saturate(170%);
+    box-shadow: 0 0 0 1px var(--lens-rim), 0 30px 80px -20px rgba(4, 10, 30, 0.55);
+  }
+  [data-theme='dark'] .intellect-modal {
+    --it-text: #eef2ff;
+    --it-sub: #b4bedb;
+    --it-accent: #60a5fa;
+    --it-on-accent: #05070d;
+    --it-chip-bg: rgba(96, 165, 250, 0.14);
+    --it-chip-border: rgba(96, 165, 250, 0.35);
+    background: linear-gradient(160deg, rgba(30, 50, 100, 0.55), rgba(10, 16, 32, 0.6));
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18), 0 30px 80px -20px rgba(0, 0, 0, 0.8);
+  }
+  .intellect-modal__image-wrap {
+    position: relative;
+    inset: auto;
+    flex: none;
+    aspect-ratio: 16 / 9;
+  }
+  .intellect-modal__image-shade {
+    display: none;
+  }
+  .intellect-modal__body {
+    position: static;
+    flex: 0 1 auto;
+    min-height: 0;
+    max-height: none;
+    padding: 18px 20px 20px;
+  }
+  .intellect-modal__title {
+    text-shadow: none;
+  }
+}
+/* opens like the page: a small box in the middle, the picture zooming out inside it */
+@keyframes intellectModalOpen {
+  from {
+    clip-path: inset(45% round 0px);
+  }
+  /* past the edges, to leave room for the shadow */
+  to {
+    clip-path: inset(-110px round 28px);
+  }
+}
+@keyframes intellectModalZoom {
+  from {
+    scale: 1.7;
+  }
+}
+@keyframes intellectModalCover {
+  from {
+    opacity: 1;
+  }
+}
+@keyframes intellectOverlayIn {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes intellectOverlayOut {
+  to {
+    opacity: 0;
+  }
+}
+/* closes the way it opened: the text goes, the picture zooms in while the window shrinks back
+   to the coloured box, and the box shuts (CLOSE_MS in IntellectDetailModal.tsx) */
+@keyframes intellectModalClose {
+  from {
+    clip-path: inset(-110px round 28px);
+    animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+  }
+  82% {
+    clip-path: inset(45% round 0px);
+    animation-timing-function: ease-in;
+  }
+  to {
+    clip-path: inset(50% round 0px);
+  }
+}
+@keyframes intellectModalZoomIn {
+  to {
+    scale: 1.7;
+  }
+}
+@keyframes intellectModalCoverIn {
+  to {
+    opacity: 1;
+  }
+}
+.intellect-modal-overlay.is-closing {
+  pointer-events: none;
+}
+.intellect-modal-overlay.is-closing::before {
+  animation: intellectOverlayOut 0.35s 0.35s ease-in both;
+}
+.intellect-modal-overlay.is-closing .intellect-modal {
+  animation: intellectModalClose 0.7s both;
+}
+.intellect-modal-overlay.is-closing .intellect-modal::after {
+  animation: intellectModalCoverIn 0.3s 0.22s ease-in-out both;
+}
+.intellect-modal-overlay.is-closing .intellect-modal__image-wrap {
+  animation: intellectModalZoomIn 0.58s cubic-bezier(0.76, 0, 0.24, 1) both;
+}
+.intellect-modal-overlay.is-closing .intellect-modal__body,
+.intellect-modal-overlay.is-closing .intellect-modal__close {
+  animation: intellectOverlayOut 0.18s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .intellect-modal-overlay::before,
+  .intellect-modal,
+  .intellect-modal::after,
+  .intellect-modal__image-wrap,
+  .intellect-modal__close {
+    animation: none;
+  }
 }
 
 /* ===== Rows driven by the page scroll (see PinnedScroll.tsx) ===== */

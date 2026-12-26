@@ -20,7 +20,6 @@ type Phase = 'idle' | 'exiting' | 'entering'
 const EXIT_MS = 480
 const ENTER_MS = 560
 const SCATTER_MS = 400
-const MODAL_FADE_MS = 300
 const SHAKE_MS = 900
 const FILL_SECTION_IDS = new Set(['leadership', 'creative', 'gallery', 'contact'])
 interface PassionSection {
@@ -60,7 +59,6 @@ export default function PassionPage() {
   const [phase, setPhase] = useState<Phase>('idle')
   const [direction, setDirection] = useState<1 | -1>(1)
   const [modalData, setModalData] = useState<PassionModalData | null>(null)
-  const [modalShown, setModalShown] = useState(false)
   const [scatterActive, setScatterActive] = useState(false)
   const [shockKey, setShockKey] = useState(0)
   const [shaking, setShaking] = useState(false)
@@ -101,16 +99,11 @@ export default function PassionPage() {
     window.clearTimeout(modalTimeoutRef.current)
     modalTimeoutRef.current = window.setTimeout(() => {
       setModalData(data)
-      requestAnimationFrame(() => setModalShown(true))
     }, SCATTER_MS)
   }
   const closeModal = () => {
-    setModalShown(false)
-    window.clearTimeout(modalTimeoutRef.current)
-    modalTimeoutRef.current = window.setTimeout(() => {
-      setModalData(null)
-      setScatterActive(false)
-    }, MODAL_FADE_MS)
+    setModalData(null)
+    setScatterActive(false)
   }
   const triggerVoidShake = () => {
     setShockKey((k) => k + 1)
@@ -168,7 +161,6 @@ export default function PassionPage() {
   if (!ready) {
     return (
       <div className="passion-page passion-page--fixed">
-        <Header pageType="passion" />
         <div className="passion-loader">
           <PassionLoader progress={progress} />
         </div>
@@ -240,7 +232,7 @@ export default function PassionPage() {
           </svg>
         </button>
       </nav>
-      <PassionModal data={modalData} shown={modalShown} onClose={closeModal} />
+      {modalData && <PassionModal data={modalData} onClose={closeModal} />}
     </div>
   )
 }

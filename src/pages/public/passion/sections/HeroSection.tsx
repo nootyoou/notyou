@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { getPersonInitials } from '@/lib/initials'
 import { useTheme } from '@/contexts/ThemeContext'
+import { PhotoCrossfade } from '@/components/common/PhotoCrossfade'
 import { pickThemedImage } from '@/lib/themedImage'
 import { DeviceLines } from '../components/DeviceLines'
 import { ImageOrInitials } from '../components/ImageOrInitials'
@@ -58,13 +59,16 @@ export function HeroSection({ content, name, menuItems, drawing }: HeroSectionPr
             <span className="passion-device__camera" aria-hidden="true" />
             <div className="passion-device__screen">
               {drawing && <DeviceLines part="screen" />}
-              <ImageOrInitials
-                key={photoUrl}
-                src={photoUrl}
-                alt={name}
-                initials={getPersonInitials(name)}
-                className="passion-hero__img"
-              />
+              <PhotoCrossfade src={photoUrl}>
+                {(src, fadeClass) => (
+                  <ImageOrInitials
+                    src={src}
+                    alt={name}
+                    initials={getPersonInitials(name)}
+                    className={`passion-hero__img ${fadeClass}`}
+                  />
+                )}
+              </PhotoCrossfade>
               <div className="passion-menu">
                 <header className="passion-menu__title">
                   <h1 className="passion-hero__greeting">{content?.greeting_text || 'Passion'}</h1>

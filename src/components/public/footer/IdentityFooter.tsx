@@ -1,5 +1,6 @@
 // src/components/public/footer/IdentityFooter.tsx
 import { useMemo } from 'react';
+import { socialHref } from '@/lib/socialLink';
 import type { FooterComponentProps } from '@/types/header-footer.types';
 import '@/styles/public-footer.css';
 
@@ -43,7 +44,7 @@ export function IdentityFooter({ profile, socials }: FooterComponentProps) {
               {socials.map((social) => (
                 <a
                   key={social.platform}
-                  href={social.url}
+                  href={socialHref(social)}
                   className="footer-identity__link"
                   target="_blank"
                   rel="noopener noreferrer"

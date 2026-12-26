@@ -1,9 +1,9 @@
 // src/pages/public/intellect/IntellectPage.tsx
-import { useEffect, useMemo } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { Header } from '@/components/public/Header'
 import { Footer } from '@/components/public/Footer'
 import { GeometricBackground } from './components/GeometricBackground'
-import { ConstellationBackground } from './components/ConstellationBackground'
+import { PinnedScroll } from './components/PinnedScroll'
 import { IntellectLoader } from './components/IntellectLoader'
 import {
   HeroSection,
@@ -12,6 +12,7 @@ import {
   CertificationsSection,
   AcademicProjectsSection,
 } from './sections'
+import type { HeroIntro } from './sections/HeroSection'
 import { useIntellectData } from './hooks/useIntellectData'
 import { usePublicData } from '@/contexts/PublicDataContext'
 import { usePageReady } from '@/hooks/usePageReady'
@@ -36,44 +37,60 @@ export default function IntellectPage() {
   )
   const { ready, progress } = usePageReady({ dataLoading: loading, imageUrls })
 
+  // loading box shrinks → hero opens out of it → header slides in and the hero text is typed
+  const [intro, setIntro] = useState<HeroIntro>('closed')
+  const handleLoaded = useCallback(() => {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    setIntro(reduceMotion ? 'open' : 'opening')
+  }, [])
+  const handleOpened = useCallback(() => setIntro('open'), [])
+  const isLoading = intro === 'closed'
+
+  // the opening only works from the top of the page
+  useLayoutEffect(() => {
+    const previous = history.scrollRestoration
+    history.scrollRestoration = 'manual'
+    window.scrollTo(0, 0)
+    return () => {
+      history.scrollRestoration = previous
+    }
+  }, [])
+  useLayoutEffect(() => {
+    if (!isLoading) return
+    const previous = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = previous
+    }
+  }, [isLoading])
+
   useEffect(() => {
     document.title = profile?.name ? `${profile.name} — Intellect` : 'Intellect'
   }, [profile?.name])
 
-  if (!ready) {
-    return (
-      <div className="intellect-page">
-        <Header pageType="intellect" />
-        <div className="intellect-loader">
-          <IntellectLoader progress={progress} />
-        </div>
-      </div>
-    )
-  }
-
   return (
     <div className="intellect-page">
-      {/* Liquid Glass refraction filter (used by backdrop-filter on Chromium) */}
-      <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true" focusable="false">
-        <filter id="intellect-liquid-glass" x="0%" y="0%" width="100%" height="100%" colorInterpolationFilters="sRGB">
-          <feTurbulence type="fractalNoise" baseFrequency="0.008 0.008" numOctaves="2" seed="7" result="noise" />
-          <feGaussianBlur in="noise" stdDeviation="2" result="softNoise" />
-          <feDisplacementMap in="SourceGraphic" in2="softNoise" scale="38" xChannelSelector="R" yChannelSelector="G" />
-        </filter>
-      </svg>
-      <ConstellationBackground />
+      <div className="intellect-backdrop" aria-hidden="true" />
       <GeometricBackground />
       <div className="intellect-grain" aria-hidden="true" />
-      <Header pageType="intellect" />
-      {/* outside <main> so it can span the full screen before it shrinks into the column */}
-      <HeroSection content={pageContent} name={profile?.name || ''} />
-      <main className="intellect-main">
-        <ProjectsSection projects={projects} />
-        <SkillsSection skills={skills} />
-        <CertificationsSection certifications={certifications} />
-        <AcademicProjectsSection projects={academicProjects} />
-      </main>
-      <Footer pageType="intellect" />
+      {isLoading && <IntellectLoader progress={ready ? 100 : Math.min(progress, 99)} onDone={handleLoaded} />}
+      {intro === 'open' && <Header pageType="intellect" />}
+      {/* mounted while the box is still shrinking, so the opening itself runs smoothly */}
+      {(ready || !isLoading) && (
+        <>
+          {/* outside <main> so it can span the full screen before it shrinks into the column */}
+          <HeroSection content={pageContent} name={profile?.name || ''} intro={intro} onOpened={handleOpened} />
+          <PinnedScroll>
+            <main className="intellect-main">
+              <ProjectsSection projects={projects} />
+              <SkillsSection skills={skills} />
+              <CertificationsSection certifications={certifications} />
+              <AcademicProjectsSection projects={academicProjects} />
+            </main>
+            <Footer pageType="intellect" />
+          </PinnedScroll>
+        </>
+      )}
     </div>
   )
 }

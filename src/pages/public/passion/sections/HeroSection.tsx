@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { getPersonInitials } from '@/lib/initials'
 import { useTheme } from '@/contexts/ThemeContext'
 import { pickThemedImage } from '@/lib/themedImage'
+import { DeviceLines } from '../components/DeviceLines'
 import { ImageOrInitials } from '../components/ImageOrInitials'
 import { useWanderRotation } from '../hooks/useWanderRotation'
 import type { PageContent } from '@/types'
@@ -17,9 +18,11 @@ interface HeroSectionProps {
   content: PageContent | null
   name: string
   menuItems: HeroMenuItem[]
+  /** The device is still being drawn line by line. */
+  drawing: boolean
 }
 
-export function HeroSection({ content, name, menuItems }: HeroSectionProps) {
+export function HeroSection({ content, name, menuItems, drawing }: HeroSectionProps) {
   const { theme } = useTheme()
   const photoUrl = pickThemedImage(theme, content?.image_url, content?.image_url_dark)
   const rotation = useWanderRotation()
@@ -51,8 +54,10 @@ export function HeroSection({ content, name, menuItems }: HeroSectionProps) {
       <div className="passion-scatterable passion-device-wrap">
         <div className="passion-device" style={{ transform: `rotate(${rotation}deg)` }}>
           <div className="passion-device__body">
+            {drawing && <DeviceLines part="body" />}
             <span className="passion-device__camera" aria-hidden="true" />
             <div className="passion-device__screen">
+              {drawing && <DeviceLines part="screen" />}
               <ImageOrInitials
                 key={photoUrl}
                 src={photoUrl}
@@ -123,7 +128,14 @@ export function HeroSection({ content, name, menuItems }: HeroSectionProps) {
           </svg>
           <div className="passion-device__deck" aria-hidden="true">
             <div className="passion-device__base">
-              <div className="passion-device__front" />
+              {drawing && (
+                <>
+                  <DeviceLines part="base" />
+                  <DeviceLines part="keys" />
+                  <DeviceLines part="trackpad" />
+                </>
+              )}
+              <div className="passion-device__front">{drawing && <DeviceLines part="front" />}</div>
             </div>
           </div>
         </div>

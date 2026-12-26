@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ImageOrInitials } from './ImageOrInitials'
+import { TypedText, useTypewriter } from './TypedText'
 import { stripFraming } from '@/lib/imageFraming'
 
 interface IntellectDetailModalLink {
@@ -22,6 +23,9 @@ interface IntellectDetailModalProps {
 }
 
 const CLOSE_MS = 220
+/** Typing starts when the window has opened (intellectModalOpen in intellect.css). */
+const OPEN_MS = 850
+const TYPE_MAX_MS = 2000
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
 function useDocumentTheme() {
@@ -51,6 +55,19 @@ export function IntellectDetailModal({
   const dialogRef = useRef<HTMLDivElement>(null)
   const [closing, setClosing] = useState(false)
   const paragraphs = description?.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean) ?? []
+
+  // everything is typed in reading order; `turn` hands each text its place in the queue
+  const allText = [title, meta, subtitle, ...(tags ?? []), ...paragraphs, ...(links ?? []).map((l) => l.label)]
+  const count = useTypewriter(allText.join('').length, { active: true, delay: OPEN_MS, maxMs: TYPE_MAX_MS })
+  let queued = 0
+  const turn = (text: string) => {
+    const from = queued
+    queued += text.length
+    return from
+  }
+  const typed = (text: string) => <TypedText text={text} from={turn(text)} count={count} />
+  /** Chips and buttons: the whole shape appears when its turn comes. */
+  const waiting = () => (count >= queued ? '' : ' is-waiting')
 
   const requestClose = useCallback(() => {
     if (closing) return
@@ -103,7 +120,7 @@ export function IntellectDetailModal({
           role="dialog"
           aria-modal="true"
           aria-labelledby={titleId}
-          className="intellect-glass intellect-glass--blue intellect-modal"
+          className="intellect-modal"
           onClick={(event) => event.stopPropagation()}
         >
           <button type="button" className="intellect-modal__close" onClick={requestClose} aria-label="Close">
@@ -120,16 +137,16 @@ export function IntellectDetailModal({
           <div className="intellect-modal__body">
             <div className="intellect-modal__heading">
               <h3 id={titleId} className="intellect-modal__title">
-                {title}
+                {typed(title)}
               </h3>
-              {meta && <span className="intellect-modal__meta">{meta}</span>}
+              {meta && <span className="intellect-modal__meta">{typed(meta)}</span>}
             </div>
-            {subtitle && <p className="intellect-modal__subtitle">{subtitle}</p>}
+            {subtitle && <p className="intellect-modal__subtitle">{typed(subtitle)}</p>}
             {tags && tags.length > 0 && (
               <div className="intellect-chip-row">
                 {tags.map((tag) => (
-                  <span key={tag} className="intellect-chip">
-                    {tag}
+                  <span key={tag} className={`intellect-chip${waiting()}`}>
+                    {typed(tag)}
                   </span>
                 ))}
               </div>
@@ -137,7 +154,7 @@ export function IntellectDetailModal({
             {paragraphs.length > 0 && (
               <div className="intellect-modal__description">
                 {paragraphs.map((p, i) => (
-                  <p key={i}>{p}</p>
+                  <p key={i}>{typed(p)}</p>
                 ))}
               </div>
             )}
@@ -149,9 +166,9 @@ export function IntellectDetailModal({
                     href={link.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={`intellect-modal__btn${i === 0 ? ' intellect-modal__btn--primary' : ''}`}
+                    className={`intellect-modal__btn${i === 0 ? ' intellect-modal__btn--primary' : ''}${waiting()}`}
                   >
-                    {link.label}
+                    {typed(link.label)}
                     <span aria-hidden="true">↗</span>
                   </a>
                 ))}

@@ -6,33 +6,30 @@ type Vec3 = [number, number, number]
 
 interface ShapeSpec {
   kind: ShapeKind
-  planetCount: number
-  size: number
   speedX: number
   speedY: number
   tilt: number
   opacity: number
-  strokeWidth: number
 }
 
 interface Model {
   vertices: Vec3[]
   edges: [number, number][]
-  planets: number[] // vertex indices drawn as dots
 }
 
 interface LayerRefs {
   front: SVGPathElement | null
+  tube: SVGPathElement | null
   back: SVGPathElement | null
-  planets: Array<SVGCircleElement | null>
 }
 
 const SHAPE_KINDS: ShapeKind[] = ['orbit', 'triangle', 'square', 'pentagon']
-const PLANET_COUNTS = [2, 4, 5]
 const BOOST_PER_SCROLL_PX = 0.9
 const MAX_VELOCITY = 1400
 const DECAY_PER_SECOND = 0.06
 const DEG = Math.PI / 180
+/** Radius 1 in viewBox units: perspective enlarges a unit sphere by 3/√8, which then spans 0–100. */
+const UNIT = (50 * Math.sqrt(8)) / 3
 
 /** outer shell + smaller inner core that counter-rotates */
 const LAYERS = [
@@ -52,13 +49,10 @@ function generateShape(): ShapeSpec {
   const dir = Math.random() < 0.5 ? -1 : 1
   return {
     kind: pick(SHAPE_KINDS),
-    planetCount: pick(PLANET_COUNTS),
-    size: randomBetween(62, 70),
     speedX: dir * randomBetween(8, 18),
     speedY: dir * randomBetween(14, 26),
     tilt: randomBetween(-25, 25) * DEG,
-    opacity: randomBetween(0.4, 0.5),
-    strokeWidth: randomBetween(2.4, 3.2),
+    opacity: randomBetween(0.75, 0.9),
   }
 }
 
@@ -74,7 +68,7 @@ function cube(): Model {
       const diff = vertices[i].filter((v, k) => v !== vertices[j][k]).length
       if (diff === 1) edges.push([i, j])
     }
-  return { vertices, edges, planets: [] }
+  return { vertices, edges }
 }
 
 function tetrahedron(): Model {
@@ -88,7 +82,7 @@ function tetrahedron(): Model {
   const edges: [number, number][] = [
     [0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3],
   ]
-  return { vertices, edges, planets: [] }
+  return { vertices, edges }
 }
 
 function pentagonalPrism(): Model {
@@ -104,18 +98,17 @@ function pentagonalPrism(): Model {
   for (let i = 0; i < 5; i++) {
     edges.push([i, (i + 1) % 5], [i + 5, ((i + 1) % 5) + 5], [i, i + 5])
   }
-  return { vertices, edges, planets: [] }
+  return { vertices, edges }
 }
 
-function orbit(planetCount: number): Model {
-  // three tilted rings like an atom, planets riding on the first ring
+function orbit(): Model {
+  // three tilted rings, like an atom
   const seg = 36
   const r = 0.85
   const vertices: Vec3[] = []
   const edges: [number, number][] = []
-  const planets: number[] = []
   const tilts = [0, 60, -60]
-  tilts.forEach((t, ringIdx) => {
+  tilts.forEach((t) => {
     const base = vertices.length
     const ct = Math.cos(t * DEG)
     const st = Math.sin(t * DEG)
@@ -127,20 +120,22 @@ function orbit(planetCount: number): Model {
       vertices.push([x * ct, x * st, z])
       edges.push([base + i, base + ((i + 1) % seg)])
     }
-    if (ringIdx === 0) {
-      for (let p = 0; p < planetCount; p++) planets.push(base + Math.round((seg * p) / planetCount) % seg)
-    }
   })
-  vertices.push([0, 0, 0])
-  planets.push(vertices.length - 1)
-  return { vertices, edges, planets }
+  return { vertices, edges }
 }
 
-function buildModel(kind: ShapeKind, planetCount: number): Model {
+function createModel(kind: ShapeKind): Model {
   if (kind === 'square') return cube()
   if (kind === 'triangle') return tetrahedron()
   if (kind === 'pentagon') return pentagonalPrism()
-  return orbit(planetCount)
+  return orbit()
+}
+
+/** Every model is scaled to radius 1, so each one fills the size set in the CSS. */
+function buildModel(kind: ShapeKind): Model {
+  const model = createModel(kind)
+  const radius = Math.max(...model.vertices.map((v) => Math.hypot(...v)))
+  return { ...model, vertices: model.vertices.map(([x, y, z]): Vec3 => [x / radius, y / radius, z / radius]) }
 }
 
 /** Rotation (Y → X → Z-tilt) with trig precomputed once per frame per layer. */
@@ -174,7 +169,7 @@ function project([x0, y0, z0]: Vec3, r: Rotation, out: Vec3) {
   const z2 = y0 * r.sx + z1 * r.cx
   const x3 = x1 * r.ct - y2 * r.st
   const y3 = x1 * r.st + y2 * r.ct
-  const p = (3 / (3 + z2)) * 44 * r.scale
+  const p = (3 / (3 + z2)) * UNIT * r.scale
   out[0] = 50 + x3 * p
   out[1] = 50 + y3 * p
   out[2] = z2
@@ -182,13 +177,12 @@ function project([x0, y0, z0]: Vec3, r: Rotation, out: Vec3) {
 
 export function GeometricBackground() {
   const shape = useMemo(generateShape, [])
-  const model = useMemo(() => buildModel(shape.kind, shape.planetCount), [shape])
-  const refs = useRef<LayerRefs[]>(LAYERS.map(() => ({ front: null, back: null, planets: [] })))
+  const model = useMemo(() => buildModel(shape.kind), [shape])
+  const refs = useRef<LayerRefs[]>(LAYERS.map(() => ({ front: null, tube: null, back: null })))
 
   useEffect(() => {
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const pts: Vec3[] = model.vertices.map(() => [0, 0, 0])
-    const coreIndex = shape.kind === 'orbit' ? model.vertices.length - 1 : -1
     const angle = { x: randomBetween(0, 6.28), y: randomBetween(0, 6.28) }
     let velocity = 0
     let lastScrollY = window.scrollY
@@ -221,18 +215,8 @@ export function GeometricBackground() {
         }
         const r = refs.current[li]
         r.front?.setAttribute('d', front)
+        r.tube?.setAttribute('d', front)
         r.back?.setAttribute('d', back)
-
-        model.planets.forEach((vi, k) => {
-          const c = r.planets[k]
-          if (!c) return
-          const p = pts[vi]
-          const base = vi === coreIndex ? 5 : 4.5 * (3 / (3 + p[2]))
-          c.setAttribute('cx', p[0].toFixed(2))
-          c.setAttribute('cy', p[1].toFixed(2))
-          c.setAttribute('r', (base * (0.6 + 0.4 * layer.scale)).toFixed(2))
-          c.style.opacity = p[2] > 0.05 ? '0.45' : '1'
-        })
       })
     }
 
@@ -262,15 +246,15 @@ export function GeometricBackground() {
 
   return (
     <div className="intellect-shapes" aria-hidden="true">
-      <div
-        className="intellect-shape"
-        style={{
-          ['--shape-size' as string]: `${shape.size}vmin`,
-          ['--shape-stroke' as string]: shape.strokeWidth,
-        }}
-      >
-        <span className="intellect-shape__halo" />
+      <div className="intellect-shape">
         <svg viewBox="0 0 100 100" className="intellect-shape__svg" style={{ opacity: shape.opacity }}>
+          <defs>
+            <linearGradient id="intellect-shape-stroke" gradientUnits="userSpaceOnUse" x1="10" y1="5" x2="90" y2="95">
+              <stop offset="0" className="intellect-shape__stop-a" />
+              <stop offset="0.5" className="intellect-shape__stop-b" />
+              <stop offset="1" className="intellect-shape__stop-c" />
+            </linearGradient>
+          </defs>
           {LAYERS.map((layer, li) => (
             <g key={layer.key} className={layer.className}>
               <path
@@ -280,20 +264,17 @@ export function GeometricBackground() {
                 }}
               />
               <path
+                className="intellect-shape__edge intellect-shape__edge--tube"
+                ref={(n) => {
+                  refs.current[li].tube = n
+                }}
+              />
+              <path
                 className="intellect-shape__edge"
                 ref={(n) => {
                   refs.current[li].front = n
                 }}
               />
-              {model.planets.map((_, k) => (
-                <circle
-                  key={k}
-                  className="intellect-orbit-planet"
-                  ref={(n) => {
-                    refs.current[li].planets[k] = n
-                  }}
-                />
-              ))}
             </g>
           ))}
         </svg>

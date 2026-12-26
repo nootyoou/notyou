@@ -18,20 +18,19 @@
 
 .header-intellect {
   --border: #1d4ed8;
-  --bg-primary: #c7ddfd;
-  --bg-surface: rgba(37, 99, 235, 0.16);
-  --bg-hover: rgba(37, 99, 235, 0.24);
+  --bg-surface: rgba(255, 255, 255, 0.45);
+  --bg-hover: rgba(255, 255, 255, 0.7);
   --text-primary: #0e1c38;
-  --shadow: 0 0 18px rgba(37, 99, 235, 0.5);
-  --lift-shadow: 0 14px 34px rgba(29, 78, 216, 0.4);
+  --lift-shadow: 0 0 0 0.5px rgba(15, 23, 42, 0.14), 0 14px 34px -10px rgba(15, 23, 42, 0.35);
+  --lens-tint: var(--it-bar-tint);
+  --lens-blur: var(--it-bar-blur);
 }
 [data-theme='dark'] .header-intellect {
-  --border: #60a5fa;
-  --bg-primary: #0b1220;
-  --bg-surface: rgba(96, 165, 250, 0.14);
-  --bg-hover: rgba(96, 165, 250, 0.24);
+  --border: #93c5fd;
+  --bg-surface: rgba(255, 255, 255, 0.08);
+  --bg-hover: rgba(255, 255, 255, 0.16);
   --text-primary: #e8f0ff;
-  --lift-shadow: 0 14px 34px rgba(0, 0, 0, 0.6);
+  --lift-shadow: 0 14px 34px -10px rgba(0, 0, 0, 0.7);
 }
 
 .header-passion {
@@ -87,25 +86,31 @@
   width: min(860px, calc(var(--hero-width) - 140px));
   max-width: min(860px, calc(var(--hero-width) - 140px));
   z-index: 999;
-  border: 2px solid var(--border);
-  border-radius: 12px;
-  padding: 16px 32px;
+  background: none; /* the glass is the GlassLens layer inside */
+  border-radius: 999px;
+  padding: 12px 14px 12px 32px;
   height: auto;
   box-shadow: var(--lift-shadow);
   transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease,
     max-width 0.35s ease, width 0.35s ease, transform 0.3s ease;
 }
-.header-intellect:hover {
-  width: var(--hero-width);
-  max-width: var(--hero-width);
-  box-shadow: var(--lift-shadow), var(--shadow);
+/* comes in from above once the hero has opened (moved, not faded: opacity would switch the glass off) */
+@media (prefers-reduced-motion: no-preference) {
+  .header-intellect {
+    animation: header-intellect-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
 }
-/* at the top (and on hover anywhere): exactly as wide as the hero
+@keyframes header-intellect-in {
+  from {
+    translate: 0 -120px;
+  }
+}
+/* at the top, or with the mouse in the top 30% of the screen (Header.tsx): exactly as wide as the hero
    = layout 1200px minus .intellect-main side padding */
 .header-intellect {
   --hero-width: calc(min(100%, 1200px) - 128px);
 }
-.header-intellect--top {
+.header-intellect--wide {
   width: var(--hero-width);
   max-width: var(--hero-width);
 }
@@ -116,8 +121,7 @@
 }
 @media (max-width: 768px) {
   .header-intellect,
-  .header-intellect:hover,
-  .header-intellect--top {
+  .header-intellect--wide {
     position: fixed;
     top: 0;
     left: 0;
@@ -164,6 +168,7 @@
   font-family: 'JetBrains Mono', monospace;
   font-size: 14px;
   letter-spacing: 2px;
+  white-space: nowrap;
 }
 .header-passion .header-brand {
   font-family: 'Archivo Black', sans-serif;
@@ -230,21 +235,26 @@
   font-weight: 600;
 }
 
-/* Intellect: glass pill + glow (desktop nav) */
+/* Intellect: clear pill on the glass (desktop nav) */
 .header-intellect .nav-link {
   font-family: 'JetBrains Mono', monospace;
   font-size: 12px;
   letter-spacing: 1px;
-  padding: 6px 14px;
-  border-radius: 8px;
-  border: 1px solid transparent;
+  padding: 10px 18px;
+  border-radius: 999px;
 }
 .header-intellect .nav-link:hover,
 .header-intellect .nav-link.active {
   background: var(--bg-hover);
-  border-color: var(--border);
   color: var(--border);
-  box-shadow: var(--shadow);
+}
+.header-intellect .theme-toggle,
+.header-intellect .mobile-menu-button {
+  border: 0;
+  border-radius: 50%;
+}
+.header-intellect .theme-toggle:hover {
+  box-shadow: none;
 }
 .header-intellect .nav-link.active {
   font-weight: 700;
@@ -381,15 +391,14 @@
   border-radius: 0;
 }
 
-/* Intellect dropdown: blue glassmorphism panel with blur + glow, matching the desktop header */
+/* Intellect dropdown: frosted enough to read over photos, same glass colours as the header */
 .header-intellect .mobile-menu {
-  background: var(--bg-surface);
+  background: var(--lens-tint);
   backdrop-filter: blur(20px) saturate(160%);
   -webkit-backdrop-filter: blur(20px) saturate(160%);
-  border: 1px solid var(--border);
-  border-top: none;
-  border-radius: 0 0 16px 16px;
-  box-shadow: var(--shadow), 0 16px 32px rgba(0, 0, 0, 0.25);
+  border: 0;
+  border-radius: 0 0 24px 24px;
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.25);
 }
 
 /* Passion dropdown: sharp box with borders on every side (not just the bottom) */
@@ -433,15 +442,14 @@
   color: var(--bg-primary);
 }
 
-/* Intellect mobile: frosted glass pill nav-links, matching the desktop glow-on-hover style */
+/* Intellect mobile: clear pills, matching the desktop nav */
 .header-intellect .mobile-menu .nav-link {
   text-align: center;
-  border: 1px solid transparent;
+  border: 0;
+  border-radius: 999px;
 }
 .header-intellect .mobile-menu .nav-link:hover,
 .header-intellect .mobile-menu .nav-link.active {
-  border-color: var(--border);
-  box-shadow: var(--shadow);
   color: var(--border);
 }
 
@@ -483,5 +491,14 @@
   }
   .header-right {
     gap: 12px;
+  }
+}
+/* Intellect capsule: keeps its own padding, tighter nav so everything fits on a tablet */
+@media (min-width: 769px) and (max-width: 1024px) {
+  .header-intellect {
+    padding: 10px 12px 10px 28px;
+  }
+  .header-intellect .header-nav {
+    gap: 6px;
   }
 }

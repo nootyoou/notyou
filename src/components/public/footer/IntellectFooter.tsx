@@ -1,92 +1,114 @@
 // src/components/public/footer/IntellectFooter.tsx
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
+import { GlassLens } from '@/components/public/GlassLens';
+import { FooterSheet } from '@/components/public/footer/FooterSheet';
+import { SocialIcon } from '@/components/public/footer/SocialIcon';
+import { socialHref, socialName } from '@/lib/socialLink';
 import type { FooterComponentProps } from '@/types/header-footer.types';
 import '@/styles/public-footer.css';
-
-function stripProtocol(url: string): string {
-  return url.replace(/^https?:\/\//, '').replace(/\/$/, '');
-}
 
 function pad(value: number, length = 2): string {
   return value.toString().padStart(length, '0');
 }
 
-function useClock(): Date {
+/** On its own, so ticking every few milliseconds re-renders nothing else. */
+function Clock() {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 31);
     return () => clearInterval(id);
   }, []);
-  return now;
+  return (
+    <div className="footer-intellect__clock" role="img" aria-label="Current time">
+      <span className="footer-intellect__clock-time">
+        {pad(now.getHours())}:{pad(now.getMinutes())}
+      </span>
+      <span className="footer-intellect__clock-sub">
+        {pad(now.getSeconds())}:{pad(now.getMilliseconds(), 3)}
+      </span>
+    </div>
+  );
 }
 
-export function IntellectFooter({ profile, socials }: FooterComponentProps) {
-  const year = useMemo(() => new Date().getFullYear(), []);
-  const now = useClock();
-  const hh = pad(now.getHours());
-  const mm = pad(now.getMinutes());
-  const ss = pad(now.getSeconds());
-  const ms = pad(now.getMilliseconds(), 3);
+/** One glass card, same material as the Skills cards. */
+function Panel({ modifier, children }: { modifier: string; children: ReactNode }) {
+  return (
+    <section className={`intellect-glass intellect-clear-glass footer-intellect__panel footer-intellect__panel--${modifier}`}>
+      <GlassLens bezel={36} strength={80} />
+      {children}
+    </section>
+  );
+}
 
+/** Terminal-style footer on four glass cards: contact, connect, time, and about across the row below,
+ * all on one full-width sheet. */
+export function IntellectFooter({ profile, socials }: FooterComponentProps) {
   return (
     <>
+      <FooterSheet />
       <div className="footer-intellect__columns">
-        <div className="footer-intellect__section">
-          <p className="footer-intellect__prompt">contact</p>
-          <p className="footer-intellect__info">
-            <span className="footer-intellect__section-title">LOCATION:</span> {profile.location}
-          </p>
-          <p className="footer-intellect__info">
-            <span className="footer-intellect__section-title">EMAIL:</span>{' '}
-            <a href={`mailto:${profile.email}`} className="footer-intellect__link">
-              {profile.email}
-            </a>
-          </p>
-          {profile.phone && (
-            <p className="footer-intellect__info">
-              <span className="footer-intellect__section-title">PHONE:</span>{' '}
-              <a href={`tel:${profile.phone}`} className="footer-intellect__link">
+        <Panel modifier="contact">
+          <h2 className="footer-intellect__prompt">contact</h2>
+          <div className="footer-intellect__pills">
+            {profile.location && (
+              <span className="footer-intellect__pill">
+                <SocialIcon name="location" aria-hidden="true" />
+                {profile.location}
+              </span>
+            )}
+            {profile.email && (
+              <a href={`mailto:${profile.email}`} className="footer-intellect__pill">
+                <SocialIcon name="email" aria-hidden="true" />
+                {profile.email}
+              </a>
+            )}
+            {profile.phone && (
+              <a href={`tel:${profile.phone}`} className="footer-intellect__pill">
+                <SocialIcon name="phone" aria-hidden="true" />
                 {profile.phone}
               </a>
-            </p>
-          )}
-          <p className="footer-intellect__prompt footer-intellect__prompt--sub">about</p>
-          <p className="footer-intellect__info">
-            Portfolio of {profile.name}, based in {profile.location}
-            <span className="footer-intellect__cursor" aria-hidden="true" />
-          </p>
-        </div>
-
-        <div className="footer-intellect__section">
-          <p className="footer-intellect__prompt">connect</p>
-          {socials.map((social) => (
-            <p key={social.platform} className="footer-intellect__line">
-              <a
-                href={social.url}
-                className="footer-intellect__link"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {stripProtocol(social.url)}
-              </a>
-            </p>
-          ))}
-        </div>
-
-        <div className="footer-intellect__section footer-intellect__section--clock">
-          <p className="footer-intellect__prompt">time</p>
-          <div className="footer-intellect__clock" aria-label="current time">
-            <span className="footer-intellect__clock-time">
-              {hh}:{mm}
-            </span>
-            <span className="footer-intellect__clock-sub">
-              {ss}:{ms}
-            </span>
+            )}
           </div>
-        </div>
-      </div>
+        </Panel>
 
-      <div className="footer-intellect__copyright">© {year} | v1.0</div>
+        {socials.length > 0 && (
+          <Panel modifier="connect">
+            <h2 className="footer-intellect__prompt">connect</h2>
+            <div className="footer-intellect__pills">
+              {socials.map((social) => (
+                <a
+                  key={social.platform}
+                  href={socialHref(social)}
+                  className="footer-intellect__pill"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <SocialIcon name={social.platform} aria-hidden="true" />
+                  {socialName(social)}
+                </a>
+              ))}
+            </div>
+          </Panel>
+        )}
+
+        <Panel modifier="time">
+          <h2 className="footer-intellect__prompt">time</h2>
+          <Clock />
+        </Panel>
+
+        <Panel modifier="about">
+          <h2 className="footer-intellect__prompt">about</h2>
+          <div className="footer-intellect__about-row">
+            <p className="footer-intellect__about">
+              Portfolio of {profile.name}
+              {profile.location && `, based in ${profile.location}`}
+              <span className="footer-intellect__cursor" aria-hidden="true" />
+            </p>
+            <span className="footer-intellect__copyright">© {new Date().getFullYear()} | v1.0</span>
+          </div>
+        </Panel>
+      </div>
     </>
   );
 }

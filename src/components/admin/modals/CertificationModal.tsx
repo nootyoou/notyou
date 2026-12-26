@@ -161,7 +161,7 @@ export function CertificationModal({ isOpen, onClose, initialData, onCreate, onU
         section="intellect"
         currentImage={form.image_url || null}
         onUpload={(url) => setForm((f) => ({ ...f, image_url: url }))}
-        frame={{ aspect: 1, where: 'Certification card' }}
+        frame={{ aspect: 16 / 9, where: 'Certification card' }}
       />
       <ToggleSwitch
         checked={form.is_visible}

@@ -8,6 +8,7 @@ import type { PassionModalData } from './components/PassionModal'
 import { PassionLoader } from './components/PassionLoader'
 import { HeroSection, LeadershipSection, CreativeWorksSection, GallerySection, ContactSection, VoidSection } from './sections'
 import { usePassionData } from './hooks/usePassionData'
+import { usePassionIntro } from './hooks/usePassionIntro'
 import { usePassionSections } from './hooks/usePassionSections'
 import { usePublicData } from '@/contexts/PublicDataContext'
 import { useTheme } from '@/contexts/ThemeContext'
@@ -54,6 +55,7 @@ export default function PassionPage() {
     [pageContent, profile?.photo_url, profile?.photo_url_dark, leadership, creativeWorks, carouselPhotos]
   )
   const { ready, progress } = usePageReady({ dataLoading: contentLoading || sectionsLoading, imageUrls })
+  const intro = usePassionIntro(ready)
   const [activeIndex, setActiveIndex] = useState(0)
   const [phase, setPhase] = useState<Phase>('idle')
   const [direction, setDirection] = useState<1 | -1>(1)
@@ -81,7 +83,7 @@ export default function PassionPage() {
     []
   )
   const goTo = (nextIndex: number, dir: 1 | -1) => {
-    if (phase !== 'idle' || modalData || scatterActive || nextIndex === activeIndex) return
+    if (intro !== 'done' || phase !== 'idle' || modalData || scatterActive || nextIndex === activeIndex) return
     setDirection(dir)
     setPhase('exiting')
     window.clearTimeout(transitionTimeoutRef.current)
@@ -126,6 +128,7 @@ export default function PassionPage() {
           <HeroSection
             content={pageContent}
             name={profile?.name || ''}
+            drawing={intro === 'draw'}
             menuItems={SECTIONS.slice(1).map((section, i) => ({
               id: section.id,
               label: section.label,
@@ -184,9 +187,9 @@ export default function PassionPage() {
         : 'passion-panel--entering-back'
       : 'passion-panel--idle'
   const fillClass = FILL_SECTION_IDS.has(activeId) ? 'passion-panel--fill' : ''
-  const navDisabled = phase !== 'idle' || !!modalData || scatterActive
+  const navDisabled = intro !== 'done' || phase !== 'idle' || !!modalData || scatterActive
   return (
-    <div className={`passion-page passion-page--fixed ${shaking ? 'passion-page--shaking' : ''}`}>
+    <div className={`passion-page passion-page--fixed ${shaking ? 'passion-page--shaking' : ''} ${intro === 'done' ? '' : `is-intro is-intro-${intro}`}`}>
       <Header pageType="passion" />
       <main className="passion-viewport">
         <div className={`passion-bg-fade ${scatterActive ? 'passion-bg-fade--dim' : ''}`}>

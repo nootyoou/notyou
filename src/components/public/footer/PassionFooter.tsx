@@ -1,5 +1,6 @@
 // src/components/public/footer/PassionFooter.tsx
 import { useMemo } from 'react';
+import { socialHref } from '@/lib/socialLink';
 import type { FooterComponentProps, NavItem } from '@/types/header-footer.types';
 import '@/styles/public-footer.css';
 
@@ -44,7 +45,7 @@ export function PassionFooter({ profile, socials }: FooterComponentProps) {
         {socials.map((social) => (
           <p key={social.platform} className="footer-passion__item">
             <a
-              href={social.url}
+              href={socialHref(social)}
               className="footer-passion__link"
               target="_blank"
               rel="noopener noreferrer"

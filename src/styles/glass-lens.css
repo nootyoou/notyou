@@ -1,0 +1,43 @@
+/* src/styles/glass-lens.css — liquid glass layer (see GlassLens.tsx) */
+.glass-lens {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  /* browsers without refraction need a little more frost to read as glass */
+  -webkit-backdrop-filter: blur(calc(var(--lens-blur, 3px) + 6px)) saturate(var(--lens-saturate, 1.6));
+  backdrop-filter: blur(calc(var(--lens-blur, 3px) + 6px)) saturate(var(--lens-saturate, 1.6));
+  background: var(--lens-tint, rgba(255, 255, 255, 0.3));
+  box-shadow:
+    inset 0 0 18px var(--lens-glow, rgba(255, 255, 255, 0.5)),
+    inset 0 -10px 18px -14px var(--lens-glow, rgba(255, 255, 255, 0.5));
+  transition: background 0.35s ease;
+}
+/* specular rim: light catches two opposite corners, the rest of the edge stays thin */
+.glass-lens::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: linear-gradient(
+    135deg,
+    var(--lens-rim, #fff) 0%,
+    var(--lens-rim-soft, rgba(255, 255, 255, 0.25)) 30%,
+    var(--lens-rim-soft, rgba(255, 255, 255, 0.25)) 68%,
+    var(--lens-rim, #fff) 100%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+.glass-lens__defs {
+  position: absolute;
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass-lens {
+    background: var(--lens-solid, #f4f8ff);
+  }
+}

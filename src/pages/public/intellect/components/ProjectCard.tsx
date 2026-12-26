@@ -1,20 +1,24 @@
 // src/pages/public/intellect/components/ProjectCard.tsx
 import { useState } from 'react'
+import { GlassLens } from '@/components/public/GlassLens'
 import { getOrgInitials } from '@/lib/initials'
 import { ImageOrInitials } from './ImageOrInitials'
 import { IntellectDetailModal } from './IntellectDetailModal'
 import type { ProjectWithTech } from '@/types'
 interface ProjectCardProps {
   project: ProjectWithTech
+  /** Takes up its place in the grid but is not shown yet. */
+  concealed?: boolean
 }
-export function ProjectCard({ project }: ProjectCardProps) {
+export function ProjectCard({ project, concealed = false }: ProjectCardProps) {
   const [isModalOpen, setIsModalOpen] = useState(false)
   const links: { label: string; url: string }[] = []
-  if (project.live_demo_url) links.push({ label: 'Live demo', url: project.live_demo_url })
+  if (project.live_demo_url) links.push({ label: 'Open project', url: project.live_demo_url })
   if (project.github_url) links.push({ label: 'GitHub', url: project.github_url })
   if (project.blog_url) links.push({ label: 'Write-up', url: project.blog_url })
   return (
-    <article className="intellect-glass intellect-glass--blue intellect-project-card">
+    <article className="intellect-glass intellect-project-card" style={concealed ? { visibility: 'hidden' } : undefined}>
+      <GlassLens />
       <button
         type="button"
         className="intellect-project-card__cover"
@@ -35,19 +39,10 @@ export function ProjectCard({ project }: ProjectCardProps) {
           {project.year && <span className="intellect-project-card__year">{project.year}</span>}
         </div>
         {project.category && <span className="intellect-tag">{project.category}</span>}
-        {project.technologies.length > 0 && (
-          <div className="intellect-chip-row">
-            {project.technologies.map((tech) => (
-              <span key={tech} className="intellect-chip">
-                {tech}
-              </span>
-            ))}
-          </div>
-        )}
         <div className="intellect-project-card__links">
           {project.live_demo_url && (
             <a href={project.live_demo_url} target="_blank" rel="noopener noreferrer" className="intellect-link">
-              Live demo
+              Open project
             </a>
           )}
           {project.github_url && (

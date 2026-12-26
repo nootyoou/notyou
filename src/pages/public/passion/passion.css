@@ -1763,3 +1763,202 @@ body.passion-fixed-lock {
     border-radius: 0;
   }
 }
+
+/* ── Entrance (usePassionIntro.ts) ──
+   is-intro-draw: the device is drawn line by line (DeviceLines.tsx), its own borders wait
+   is-intro-boot: the parts fill in, then the screen flickers on: photo, text, buttons */
+.passion-draw {
+  position: absolute;
+  /* centred on the 3px border around it */
+  top: -1.5px;
+  left: -1.5px;
+  width: calc(100% + 3px);
+  height: calc(100% + 3px);
+  overflow: visible;
+  pointer-events: none;
+}
+.passion-draw line {
+  stroke: var(--p-border);
+  stroke-width: 3px;
+  stroke-linecap: square;
+  stroke-dasharray: 1;
+  animation: passionDrawLine var(--draw-time) var(--draw-delay) ease-in-out both;
+}
+@keyframes passionDrawLine {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0; /* a square cap would show as a dot before its turn */
+  }
+  1% {
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+.passion-draw--keys,
+.passion-draw--trackpad {
+  opacity: 0.55;
+}
+.passion-draw--keys line,
+.passion-draw--trackpad line {
+  stroke-width: 2px;
+}
+/* same boxes as .passion-device__base::before and ::after */
+.passion-draw--keys {
+  top: 12px;
+  left: 9%;
+  width: 82%;
+  height: 48%;
+}
+.passion-draw--trackpad {
+  top: auto;
+  bottom: 12px;
+  left: 37%;
+  width: 26%;
+  height: 26%;
+}
+@media (min-width: 1025px) {
+  /* the lid's top edge is 6px */
+  .passion-draw--body {
+    top: -3px;
+    height: calc(100% + 4.5px);
+  }
+  .passion-draw--body line:first-child {
+    stroke-width: 6px;
+  }
+}
+
+.is-intro .passion-device {
+  pointer-events: none;
+}
+.is-intro-draw .passion-device__body,
+.is-intro-draw .passion-device__screen,
+.is-intro-draw .passion-device__base,
+.is-intro-draw .passion-device__front {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+.is-intro-draw .passion-device__screen {
+  overflow: visible;
+}
+.is-intro-draw .passion-device__screen::after,
+.is-intro-draw .passion-device__screen > :not(.passion-draw),
+.is-intro-draw .passion-device__base::before,
+.is-intro-draw .passion-device__base::after {
+  opacity: 0;
+}
+.is-intro-draw .passion-device__deck {
+  filter: none;
+}
+/* small solid parts grow in instead of being outlined */
+.is-intro-draw .passion-device__neck,
+.is-intro-draw .passion-device__front::before {
+  animation: passionGrowX 0.4s 1.4s cubic-bezier(0.6, 0, 0.3, 1) backwards;
+}
+.is-intro-draw .passion-device__front::before {
+  animation-delay: 2.5s;
+}
+.is-intro-draw .passion-device__camera,
+.is-intro-draw .passion-device__home,
+.is-intro-draw .passion-device__body::before,
+.is-intro-draw .passion-device__body::after {
+  animation: passionPop 0.3s 1.5s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+}
+@keyframes passionGrowX {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes passionPop {
+  from {
+    transform: scale(0);
+  }
+}
+/* the tunnel behind comes up while the device is drawn */
+.is-intro-draw .passion-bg-fade {
+  animation: passionFadeIn 1.2s ease-out backwards;
+}
+@keyframes passionFadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
+.is-intro-boot .passion-device__body,
+.is-intro-boot .passion-device__base,
+.is-intro-boot .passion-device__front {
+  animation: passionFill 0.3s ease-out;
+}
+@keyframes passionFill {
+  from {
+    background-color: transparent;
+    box-shadow: 0 0 0 transparent;
+  }
+}
+/* switched off: dark */
+.is-intro-boot .passion-device__screen {
+  background: #0a0a0a;
+  animation: passionFill 0.3s ease-out;
+}
+/* at most three flashes a second, so it stays comfortable to look at */
+@keyframes passionFlicker {
+  0% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.75;
+  }
+  32% {
+    opacity: 0.15;
+  }
+  55% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+.is-intro-boot .passion-device__screen > :not(.passion-menu),
+.is-intro-boot .passion-device__screen::after {
+  animation: passionFlicker 0.85s 0.35s linear backwards;
+}
+.is-intro-boot .passion-hero__greeting,
+.is-intro-boot .passion-hero__subtitle,
+.is-intro-boot .passion-hero__quote,
+.is-intro-boot .passion-menu__item {
+  animation: passionFlicker 0.6s var(--boot-delay, 1.15s) linear backwards;
+}
+.is-intro-boot .passion-hero__subtitle {
+  --boot-delay: 1.35s;
+}
+.is-intro-boot .passion-hero__quote {
+  --boot-delay: 1.55s;
+}
+.is-intro-boot .passion-menu__item {
+  --boot-delay: 1.8s;
+}
+.is-intro-boot .passion-menu__item:nth-child(2) {
+  --boot-delay: 1.92s;
+}
+.is-intro-boot .passion-menu__item:nth-child(3) {
+  --boot-delay: 2.04s;
+}
+.is-intro-boot .passion-menu__item:nth-child(4) {
+  --boot-delay: 2.16s;
+}
+.is-intro-boot .passion-menu__item:nth-child(n + 5) {
+  --boot-delay: 2.28s;
+}
+/* section buttons at the bottom come last */
+.is-intro-draw .passion-floating-nav {
+  opacity: 0;
+}
+.is-intro-boot .passion-floating-nav {
+  animation: passionFlicker 0.6s 2.45s linear backwards;
+}

@@ -60,7 +60,7 @@ export default function IdentityPage() {
     const onWheel = (e: WheelEvent) => {
       if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return
       e.preventDefault()
-      el.scrollLeft -= e.deltaY
+      el.scrollLeft += e.deltaY
     }
     el.addEventListener('wheel', onWheel, { passive: false })
     return () => el.removeEventListener('wheel', onWheel)

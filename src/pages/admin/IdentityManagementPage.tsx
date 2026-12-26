@@ -125,7 +125,7 @@ export function IdentityManagementPage() {
         {profile.data && (
           <div className="admin-card" style={{ marginBottom: 14, display: 'flex', gap: 14, alignItems: 'center' }}>
             <ImageWithFallback
-              src={profile.data.photo_url}
+              src={profile.data.photo_url || profile.data.photo_url_dark}
               section="identity"
               alt={profile.data.name}
               style={{ width: 56, height: 56, objectFit: 'cover', border: '2px solid var(--border)', flexShrink: 0 }}

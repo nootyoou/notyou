@@ -1,6 +1,7 @@
 // src/pages/public/identity/components/PhotoModal.tsx
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { stripFraming } from '@/lib/imageFraming'
 
 export function PhotoModal({ src, alt, onClose }: { src: string; alt: string; onClose: () => void }) {
   const [percent, setPercent] = useState(100)
@@ -22,7 +23,7 @@ export function PhotoModal({ src, alt, onClose }: { src: string; alt: string; on
   return createPortal(
     <div className="identity-photo-modal" onClick={onClose}>
       <div className="identity-photo-modal__box" onClick={(e) => e.stopPropagation()}>
-        <img src={src} alt={alt} className="identity-photo-modal__img" />
+        <img src={stripFraming(src)} alt={alt} className="identity-photo-modal__img" />
         <div className="identity-photo-modal__bar">
           <div className="identity-photo-modal__bar-fill" style={{ width: `${percent}%` }} />
         </div>

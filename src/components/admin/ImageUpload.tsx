@@ -2,19 +2,27 @@ import { useRef, useState, type DragEvent } from 'react'
 import toast from 'react-hot-toast'
 import { useImageUpload } from '@/hooks/useImageUpload'
 import { ImageWithFallback } from './ImageWithFallback'
+import { ImageFrameEditor, type FrameSpec } from './ImageFrameEditor'
 import { isLikelyUrl, normalizeImageUrl, type ImageSection } from '@/lib/imageUrl'
 
 interface ImageUploadProps {
   onUpload: (url: string) => void
+  /** When set, a "Remove photo" button appears under the current image. */
+  onRemove?: () => void
   currentImage?: string | null
   label?: string
   maxSizeMB?: number
   section: ImageSection
+  /**
+   * Shape of the public thumbnail this image fills. When set, the preview becomes a
+   * drag/zoom framing editor (stored in the URL, see lib/imageFraming.ts).
+   */
+  frame?: FrameSpec
 }
 
 type Mode = 'upload' | 'link'
 
-export function ImageUpload({ onUpload, currentImage, label = 'Image', maxSizeMB = 5, section }: ImageUploadProps) {
+export function ImageUpload({ onUpload, onRemove, currentImage, label = 'Image', maxSizeMB = 5, section, frame }: ImageUploadProps) {
   const { upload, uploading, progress } = useImageUpload(maxSizeMB)
   const [mode, setMode] = useState<Mode>('upload')
   const [dragging, setDragging] = useState(false)
@@ -75,8 +83,22 @@ export function ImageUpload({ onUpload, currentImage, label = 'Image', maxSizeMB
         </button>
       </div>
 
-      {currentImage && (
-        <ImageWithFallback src={currentImage} section={section} alt="Current" className="image-upload__preview" />
+      {currentImage &&
+        (frame ? (
+          <ImageFrameEditor url={currentImage} section={section} spec={frame} onChange={onUpload} />
+        ) : (
+          <ImageWithFallback src={currentImage} section={section} alt="Current" className="image-upload__preview" />
+        ))}
+
+      {currentImage && onRemove && (
+        <button
+          type="button"
+          className="admin-button admin-button--sm"
+          style={{ marginBottom: 10 }}
+          onClick={onRemove}
+        >
+          Remove photo
+        </button>
       )}
 
       {mode === 'upload' && (

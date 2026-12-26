@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Modal } from '@/components/admin/Modal'
 import { FormInput } from '@/components/admin/FormInput'
+import { yearOptions } from '@/lib/monthDate'
 import { TagsInput } from '@/components/admin/TagsInput'
 import { ToggleSwitch } from '@/components/common/ToggleSwitch'
 import { Button } from '@/components/common/Button'
@@ -148,7 +149,9 @@ export function AcademicProjectModal({
         <FormInput
           label="Year"
           name="year"
-          type="number"
+          type="select"
+          placeholder="No year"
+          options={[{ value: '', label: 'No year' }, ...yearOptions()]}
           value={form.year}
           onChange={(v) => setForm((f) => ({ ...f, year: v }))}
         />

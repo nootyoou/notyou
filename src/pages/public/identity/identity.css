@@ -1663,3 +1663,43 @@ body.identity-hscroll-lock {
   opacity: 0.94;
   pointer-events: none;
 }
+
+/* education logo: larger, whole logo visible (contain) on a clean disc */
+.identity-card__badge--logo {
+  width: 64px;
+  height: 64px;
+  bottom: -14px;
+  right: -14px;
+  padding: 3px;
+  z-index: 4;
+}
+.identity-card__badge--logo img {
+  object-fit: contain;
+  padding: 7px;
+  box-sizing: border-box;
+  background: #ffffff; /* logos are usually made for white */
+}
+/* modal stamp is always a logo too */
+.museum-modal__stamp img {
+  object-fit: contain;
+  padding: 5px;
+  box-sizing: border-box;
+  background: #ffffff;
+}
+.museum-modal__stamp { width: 56px; height: 56px; }
+.museum-modal__title { padding-right: 68px; }
+@media (max-width: 640px) {
+  .identity-card__badge--logo { width: 52px; height: 52px; bottom: -10px; right: -10px; }
+  .identity-card__badge--logo img { padding: 5px; }
+  .museum-modal__stamp { width: 44px; height: 44px; }
+  .museum-modal__title { padding-right: 54px; }
+}
+/* no inner white padding around logos */
+.identity-card__badge--logo img,
+.museum-modal__stamp img {
+  padding: 0;
+  background: transparent;
+}
+@media (max-width: 640px) {
+  .identity-card__badge--logo img { padding: 0; }
+}

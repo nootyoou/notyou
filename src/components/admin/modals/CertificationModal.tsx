@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Modal } from '@/components/admin/Modal'
 import { FormInput } from '@/components/admin/FormInput'
+import { yearOptions } from '@/lib/monthDate'
 import { ImageUpload } from '@/components/admin/ImageUpload'
 import { ToggleSwitch } from '@/components/common/ToggleSwitch'
 import { Button } from '@/components/common/Button'
@@ -141,7 +142,9 @@ export function CertificationModal({ isOpen, onClose, initialData, onCreate, onU
         <FormInput
           label="Year"
           name="year"
-          type="number"
+          type="select"
+          placeholder="No year"
+          options={[{ value: '', label: 'No year' }, ...yearOptions()]}
           value={form.year}
           onChange={(v) => setForm((f) => ({ ...f, year: v }))}
         />
@@ -158,6 +161,7 @@ export function CertificationModal({ isOpen, onClose, initialData, onCreate, onU
         section="intellect"
         currentImage={form.image_url || null}
         onUpload={(url) => setForm((f) => ({ ...f, image_url: url }))}
+        frame={{ aspect: 1, where: 'Certification card' }}
       />
       <ToggleSwitch
         checked={form.is_visible}

@@ -80,10 +80,16 @@ that folder):
 **4. Two ways to set an image**, everywhere `ImageUpload` appears: "Upload
 file" (unchanged — goes to Cloudinary, any image MIME type including SVG)
 or "Paste a link" (any direct image URL, or a Google Drive share link like
-`.../file/d/FILE_ID/view`, which gets auto-converted to Drive's direct-view
-endpoint). The Drive file must be shared as "Anyone with the link" — very
-large files can still show Google's virus-scan interstitial instead of the
-image, which is a Drive limitation no URL rewrite can get around.
+`.../file/d/FILE_ID/view`, which gets auto-converted to
+`https://lh3.googleusercontent.com/d/FILE_ID`). The Drive file must be shared
+as "Anyone with the link". Don't use `drive.google.com/uc?export=view&id=…`:
+browsers block it in `<img>` tags because of its `Cross-Origin-Resource-Policy:
+same-site` header. Links saved in that old format can be fixed with
+`sql/migration_006_fix_drive_image_urls.sql`.
+
+**5. Separate light/dark photos** for the Identity, Intellect and Passion
+heroes. Run `sql/migration_008_dark_mode_photos.sql` first. If only one photo
+is set, it is used in both modes.
 
 ## Setup
 

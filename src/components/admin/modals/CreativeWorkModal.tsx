@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Modal } from '@/components/admin/Modal'
 import { FormInput } from '@/components/admin/FormInput'
+import { yearOptions } from '@/lib/monthDate'
 import { ImageUpload } from '@/components/admin/ImageUpload'
 import { ToggleSwitch } from '@/components/common/ToggleSwitch'
 import { Button } from '@/components/common/Button'
@@ -18,7 +19,7 @@ interface CreativeWorkModalProps {
 
 const CATEGORY_OPTIONS = [
   { value: 'digital', label: 'Digital' },
-  { value: 'traditional', label: 'Traditional' },
+  { value: 'traditional', label: 'Hand-Drawn' },
   { value: 'stickers', label: 'Stickers' },
 ]
 
@@ -164,7 +165,9 @@ export function CreativeWorkModal({
         <FormInput
           label="Year"
           name="year"
-          type="number"
+          type="select"
+          placeholder="No year"
+          options={[{ value: '', label: 'No year' }, ...yearOptions()]}
           value={form.year}
           onChange={(v) => setForm((f) => ({ ...f, year: v }))}
         />

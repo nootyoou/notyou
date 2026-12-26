@@ -2,6 +2,8 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ImageOrInitials } from './ImageOrInitials'
+import { stripFraming } from '@/lib/imageFraming'
+
 interface IntellectDetailModalLink {
   label: string
   url: string
@@ -111,8 +113,8 @@ export function IntellectDetailModal({
             </svg>
           </button>
           <div className="intellect-modal__image-wrap">
-            {imageUrl && <img src={imageUrl} alt="" aria-hidden="true" className="intellect-modal__image-backdrop" />}
-            <ImageOrInitials src={imageUrl} alt={imageAlt} initials={imageInitials} className="intellect-modal__image" />
+            {imageUrl && <img src={stripFraming(imageUrl)} alt="" aria-hidden="true" className="intellect-modal__image-backdrop" />}
+            <ImageOrInitials src={imageUrl} alt={imageAlt} initials={imageInitials} className="intellect-modal__image" framed={false} />
             <span className="intellect-modal__image-shade" aria-hidden="true" />
           </div>
           <div className="intellect-modal__body">

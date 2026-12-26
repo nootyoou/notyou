@@ -12,7 +12,7 @@ interface ProfileModalProps {
   onSave: (payload: Partial<Profile>) => Promise<unknown>
 }
 
-const emptyForm = { name: '', short_bio: '', full_description: '', email: '', phone: '', location: '', photo_url: '' }
+const emptyForm = { name: '', short_bio: '', full_description: '', email: '', phone: '', location: '', photo_url: '', photo_url_dark: '' }
 
 export function ProfileModal({ isOpen, onClose, initialData, onSave }: ProfileModalProps) {
   const [form, setForm] = useState(emptyForm)
@@ -30,6 +30,7 @@ export function ProfileModal({ isOpen, onClose, initialData, onSave }: ProfileMo
       phone: initialData?.phone || '',
       location: initialData?.location || '',
       photo_url: initialData?.photo_url || '',
+      photo_url_dark: initialData?.photo_url_dark || '',
     })
     setErrors({})
     setSubmitError(null)
@@ -55,6 +56,10 @@ export function ProfileModal({ isOpen, onClose, initialData, onSave }: ProfileMo
         phone: form.phone.trim() || null,
         location: form.location.trim() || null,
         photo_url: form.photo_url.trim() || null,
+        // Left out when unused and the column doesn't exist yet (before migration 008).
+        ...(form.photo_url_dark || initialData?.photo_url_dark !== undefined
+          ? { photo_url_dark: form.photo_url_dark.trim() || null }
+          : {}),
       })
       onClose()
     } catch (e) {
@@ -126,11 +131,24 @@ export function ProfileModal({ isOpen, onClose, initialData, onSave }: ProfileMo
         onChange={(v) => setForm((f) => ({ ...f, location: v }))}
       />
       <ImageUpload
-        label="Profile photo"
+        label="Profile photo (light mode)"
         section="identity"
         currentImage={form.photo_url || null}
         onUpload={(url) => setForm((f) => ({ ...f, photo_url: url }))}
+        onRemove={() => setForm((f) => ({ ...f, photo_url: '' }))}
+        frame={{ aspect: 1, round: true, where: 'Identity hero' }}
       />
+      <ImageUpload
+        label="Profile photo (dark mode)"
+        section="identity"
+        currentImage={form.photo_url_dark || null}
+        onUpload={(url) => setForm((f) => ({ ...f, photo_url_dark: url }))}
+        onRemove={() => setForm((f) => ({ ...f, photo_url_dark: '' }))}
+        frame={{ aspect: 1, round: true, where: 'Identity hero' }}
+      />
+      <div className="image-upload__hint" style={{ marginBottom: 14 }}>
+        If you only add one photo, it is used in both light and dark mode.
+      </div>
     </Modal>
   )
 }

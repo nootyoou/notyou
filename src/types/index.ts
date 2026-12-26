@@ -12,6 +12,8 @@ export interface Profile {
   phone: string | null
   location: string | null
   photo_url: string | null
+  /** Optional dark-mode photo (migration 008). */
+  photo_url_dark?: string | null
   updated_at: string
 }
 export interface Social {
@@ -71,6 +73,8 @@ export interface PageContent {
   quote_text: string | null
   subtitle_text: string | null
   image_url: string | null
+  /** Optional dark-mode photo (migration 008). */
+  image_url_dark?: string | null
   custom_content: Record<string, unknown> | null
   is_published: boolean
   updated_at: string

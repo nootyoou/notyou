@@ -2,6 +2,8 @@
 import { useEffect, useState } from 'react'
 import { Modal } from '@/components/admin/Modal'
 import { FormInput } from '@/components/admin/FormInput'
+import { MonthField } from '@/components/admin/MonthField'
+import { computeDuration } from '@/lib/monthDate'
 import { ImageUpload } from '@/components/admin/ImageUpload'
 import { ToggleSwitch } from '@/components/common/ToggleSwitch'
 import { Button } from '@/components/common/Button'
@@ -32,6 +34,13 @@ export function ExperienceModal({ isOpen, onClose, initialData, onCreate, onUpda
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [saving, setSaving] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
+  // duration follows the dates until the admin types their own; clearing it returns to auto
+  const [durationAuto, setDurationAuto] = useState(true)
+  const setDates = (patch: Partial<typeof emptyForm>) =>
+    setForm((f) => {
+      const next = { ...f, ...patch }
+      return durationAuto ? { ...next, duration: computeDuration(next.start_date, next.end_date) } : next
+    })
   useEffect(() => {
     if (!isOpen) return
     if (initialData) {
@@ -49,8 +58,11 @@ export function ExperienceModal({ isOpen, onClose, initialData, onCreate, onUpda
         position_order: initialData.position_order?.toString() || '0',
         is_visible: initialData.is_visible,
       })
+      const auto = computeDuration(initialData.start_date, initialData.end_date)
+      setDurationAuto(!initialData.duration || initialData.duration === auto)
     } else {
       setForm(emptyForm)
+      setDurationAuto(true)
     }
     setErrors({})
     setSubmitError(null)
@@ -129,28 +141,30 @@ export function ExperienceModal({ isOpen, onClose, initialData, onCreate, onUpda
         />
       </div>
       <div className="form-row">
-        <FormInput
-          label="Start date"
-          name="start_date"
-          placeholder="e.g. Jun 2025"
-          value={form.start_date}
-          onChange={(v) => setForm((f) => ({ ...f, start_date: v }))}
-        />
-        <FormInput
+        <MonthField label="Start date" name="start_date" value={form.start_date} onChange={(v) => setDates({ start_date: v })} />
+        <MonthField
           label="End date"
           name="end_date"
-          placeholder="e.g. Present"
+          allowPresent
           value={form.end_date}
-          onChange={(v) => setForm((f) => ({ ...f, end_date: v }))}
+          onChange={(v) => setDates({ end_date: v })}
         />
       </div>
       <div className="form-row">
         <FormInput
           label="Duration"
           name="duration"
-          placeholder="e.g. 6 months"
+          placeholder={durationAuto ? 'Calculated from the dates' : 'e.g. 6 months'}
           value={form.duration}
-          onChange={(v) => setForm((f) => ({ ...f, duration: v }))}
+          onChange={(v) => {
+            if (v.trim()) {
+              setDurationAuto(false)
+              setForm((f) => ({ ...f, duration: v }))
+            } else {
+              setDurationAuto(true)
+              setForm((f) => ({ ...f, duration: computeDuration(f.start_date, f.end_date) }))
+            }
+          }}
         />
         <FormInput
           label="Location"
@@ -178,12 +192,14 @@ export function ExperienceModal({ isOpen, onClose, initialData, onCreate, onUpda
         section="identity"
         currentImage={form.logo_url || null}
         onUpload={(url) => setForm((f) => ({ ...f, logo_url: url }))}
+        frame={{ aspect: 3 / 2, where: 'Experience card' }}
       />
       <ImageUpload
         label="Company photo"
         section="identity"
         currentImage={form.image_url || null}
         onUpload={(url) => setForm((f) => ({ ...f, image_url: url }))}
+        frame={{ aspect: 1, round: true, where: 'Experience card badge' }}
       />
       <FormInput
         label="Sort order"

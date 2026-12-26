@@ -1,6 +1,8 @@
 // src/pages/public/identity/sections/HeroSection.tsx
 import { Link } from 'react-router-dom'
 import { usePublicData } from '@/contexts/PublicDataContext'
+import { useTheme } from '@/contexts/ThemeContext'
+import { pickThemedImage } from '@/lib/themedImage'
 import { IdentityImage } from '../components/IdentityImage'
 import { Frame } from '../components/Frame'
 import { getPersonInitials } from '@/lib/initials'
@@ -8,6 +10,7 @@ import { downloadFile, getFileExtension } from '@/lib/downloadFile'
 
 export function HeroSection() {
   const { profile, loading } = usePublicData()
+  const { theme } = useTheme()
 
   if (loading) {
     return (
@@ -18,7 +21,7 @@ export function HeroSection() {
   }
 
   const name = profile?.name || ''
-  const photoUrl = profile?.photo_url
+  const photoUrl = pickThemedImage(theme, profile?.photo_url, profile?.photo_url_dark)
 
   const handlePhotoDownload = () => {
     if (!photoUrl) return
@@ -43,7 +46,7 @@ export function HeroSection() {
         }}
       >
         <Frame tier="i" round>
-          <IdentityImage src={photoUrl} alt={`${name} profile photo`} initials={getPersonInitials(name || '?')} size="lg" />
+          <IdentityImage key={photoUrl} src={photoUrl} alt={`${name} profile photo`} initials={getPersonInitials(name || '?')} size="lg" />
         </Frame>
       </div>
       <div className="identity-hero__content">

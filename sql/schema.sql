@@ -42,6 +42,7 @@ create table profile (
   phone text,
   location text,
   photo_url text,
+  photo_url_dark text,
   updated_at timestamp default now()
 );
 
@@ -112,6 +113,7 @@ create table page_content (
   quote_text text,
   subtitle_text text,
   image_url text,
+  image_url_dark text,
   custom_content jsonb,
   is_published boolean default false,
   updated_at timestamp default now(),
@@ -397,7 +399,7 @@ insert into education (institution, degree, field, start_year, end_year, details
    'Completed high school education with distinction, serving as a school health officer and certified Scout Instructor. Held leadership positions including Chief of Language Manager.', 2, true);
 
 -- ---------- Experience ----------
-insert into experience (company, positio--n, start_date, end_date, duration, location, description, institution_details, position_order, is_visible) values
+insert into experience (company, position, start_date, end_date, duration, location, description, institution_details, position_order, is_visible) values
   ('Universitas Multimedia Nusantara', 'Web Design & Development Course Instructor', 'Jun 2025', 'Nov 2025', '6 months', 'Gading Serpong, Tangerang, Banten',
    'Taught HTML, CSS, JavaScript, PHP, Bootstrap, and Laravel fundamentals to 10 students across four structured sessions. Guided students in creating responsive, interactive websites with essential UI/UX principles.',
    'A distinguished private university in Indonesia, focusing on Information and Communication Technology (ICT) and entrepreneurship.', 1, true),

@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { Modal } from '@/components/admin/Modal'
 import { FormInput } from '@/components/admin/FormInput'
+import { yearOptions } from '@/lib/monthDate'
 import { ImageUpload } from '@/components/admin/ImageUpload'
 import { ToggleSwitch } from '@/components/common/ToggleSwitch'
 import { Button } from '@/components/common/Button'
@@ -139,7 +140,9 @@ export function EducationModal({ isOpen, onClose, initialData, onCreate, onUpdat
         <FormInput
           label="Start year"
           name="start_year"
-          type="number"
+          type="select"
+          placeholder="Select year"
+          options={yearOptions()}
           required
           value={form.start_year}
           onChange={(v) => setForm((f) => ({ ...f, start_year: v }))}
@@ -148,8 +151,9 @@ export function EducationModal({ isOpen, onClose, initialData, onCreate, onUpdat
         <FormInput
           label="End year"
           name="end_year"
-          type="number"
-          placeholder="Leave blank if ongoing"
+          type="select"
+          placeholder="Present"
+          options={[{ value: '', label: 'Present' }, ...yearOptions()]}
           value={form.end_year}
           onChange={(v) => setForm((f) => ({ ...f, end_year: v }))}
         />
@@ -175,6 +179,7 @@ export function EducationModal({ isOpen, onClose, initialData, onCreate, onUpdat
         section="identity"
         currentImage={form.image_url || null}
         onUpload={(url) => setForm((f) => ({ ...f, image_url: url }))}
+        frame={{ aspect: 3 / 2, where: 'Education card' }}
       />
       <ImageUpload
         label="Institution logo"

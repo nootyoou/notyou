@@ -1,14 +1,12 @@
 // src/pages/public/passion/components/PassionModal.tsx
 import { createPortal } from 'react-dom'
 import { ImageOrInitials } from './ImageOrInitials'
-import { LeadershipIcon } from './LeadershipIcon'
 export interface PassionModalData {
   imageUrl: string | null
   title: string
   subtitle?: string
   description?: string
   achievements?: string[]
-  icon?: string | null
 }
 interface PassionModalProps {
   data: PassionModalData | null
@@ -26,15 +24,10 @@ export function PassionModal({ data, shown, onClose }: PassionModalProps) {
           </svg>
         </button>
         <div className="passion-modal-card__image">
-          <ImageOrInitials src={data.imageUrl} alt={data.title} initials="?" />
+          <ImageOrInitials src={data.imageUrl} alt={data.title} initials="?" framed={false} />
         </div>
         <div className="passion-modal-card__content">
           <div className="passion-modal-card__heading">
-            {data.icon !== undefined && (
-              <span className="passion-modal-icon">
-                <LeadershipIcon icon={data.icon ?? null} />
-              </span>
-            )}
             <h3 className="passion-modal-title">{data.title}</h3>
           </div>
           {data.subtitle && <span className="passion-modal-subtitle">{data.subtitle}</span>}

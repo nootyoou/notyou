@@ -15,7 +15,7 @@ interface PageContentModalProps {
   onSave: (payload: Partial<PageContent>) => Promise<unknown>
 }
 
-const emptyForm = { greeting_text: '', quote_text: '', subtitle_text: '', image_url: '', is_published: true }
+const emptyForm = { greeting_text: '', quote_text: '', subtitle_text: '', image_url: '', image_url_dark: '', is_published: true }
 
 export function PageContentModal({ isOpen, onClose, initialData, section, onSave }: PageContentModalProps) {
   const [form, setForm] = useState(emptyForm)
@@ -29,6 +29,7 @@ export function PageContentModal({ isOpen, onClose, initialData, section, onSave
       quote_text: initialData?.quote_text || '',
       subtitle_text: initialData?.subtitle_text || '',
       image_url: initialData?.image_url || '',
+      image_url_dark: initialData?.image_url_dark || '',
       is_published: initialData?.is_published ?? true,
     })
     setSubmitError(null)
@@ -43,6 +44,10 @@ export function PageContentModal({ isOpen, onClose, initialData, section, onSave
         quote_text: form.quote_text.trim() || null,
         subtitle_text: form.subtitle_text.trim() || null,
         image_url: form.image_url.trim() || null,
+        // Left out when unused and the column doesn't exist yet (before migration 008).
+        ...(form.image_url_dark || initialData?.image_url_dark !== undefined
+          ? { image_url_dark: form.image_url_dark.trim() || null }
+          : {}),
         is_published: form.is_published,
       })
       onClose()
@@ -94,11 +99,24 @@ export function PageContentModal({ isOpen, onClose, initialData, section, onSave
         onChange={(v) => setForm((f) => ({ ...f, subtitle_text: v }))}
       />
       <ImageUpload
-        label="Photo"
+        label="Photo (light mode)"
         section={section}
         currentImage={form.image_url || null}
         onUpload={(url) => setForm((f) => ({ ...f, image_url: url }))}
+        onRemove={() => setForm((f) => ({ ...f, image_url: '' }))}
+        frame={{ aspect: 16 / 9, where: 'Page hero' }}
       />
+      <ImageUpload
+        label="Photo (dark mode)"
+        section={section}
+        currentImage={form.image_url_dark || null}
+        onUpload={(url) => setForm((f) => ({ ...f, image_url_dark: url }))}
+        onRemove={() => setForm((f) => ({ ...f, image_url_dark: '' }))}
+        frame={{ aspect: 16 / 9, where: 'Page hero' }}
+      />
+      <div className="image-upload__hint" style={{ marginBottom: 14 }}>
+        If you only add one photo, it is used in both light and dark mode.
+      </div>
       <ToggleSwitch
         checked={form.is_published}
         onChange={(v) => setForm((f) => ({ ...f, is_published: v }))}

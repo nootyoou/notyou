@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { IdentityImage } from './IdentityImage'
 import { DetailModal } from './DetailModal'
 import { Frame } from './Frame'
+import { FramedImg } from '@/components/common/FramedImg'
 import { getOrgInitials } from '@/lib/initials'
 import type { Education } from '@/types'
 
@@ -32,8 +33,8 @@ export function EducationCard({ item }: { item: Education }) {
         <div className="identity-card__photo">
           <IdentityImage src={photoUrl} alt={`${item.institution} photo`} initials={getOrgInitials(item.institution)} size="card" />
           {logoUrl && (
-            <div className="identity-card__badge">
-              <img src={logoUrl} alt={`${item.institution} logo`} />
+            <div className="identity-card__badge identity-card__badge--logo">
+              <FramedImg src={logoUrl} alt={`${item.institution} logo`} />
             </div>
           )}
         </div>

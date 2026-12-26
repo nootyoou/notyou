@@ -1,0 +1,23 @@
+/* Clipping box for <FramedImg> (see src/lib/imageFraming.ts).
+   Defaults use :where() (zero specificity) so each section's own image class —
+   which now lands on this span — still decides size, position and border. */
+:where(.framed-img) {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.framed-img {
+  overflow: hidden;
+}
+.framed-img > .framed-img__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  object-fit: cover;
+}

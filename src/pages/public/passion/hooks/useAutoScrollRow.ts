@@ -7,8 +7,9 @@ const RESUME_RAMP_MS = 700
 const easeOutCubic = (x: number) => 1 - Math.pow(1 - x, 3)
 /** Drives an infinitely-looping, auto-scrolling horizontal row. Content must
  *  be rendered twice back-to-back (see GallerySection) so that wrapping the
- *  scroll position by half the scrollWidth is visually seamless — the second
- *  copy is identical to the first, so the wrap never shows a jump/cut.
+ *  scroll position by one copy's width is visually seamless — the second
+ *  copy is identical to the first, so the wrap never shows a jump/cut. That
+ *  width is exposed as `data-loop-period` for the progress bar.
  *  A drag/touch pauses autoplay only while the pointer is down and resumes
  *  the instant it's released; a wheel gesture (no discrete release event)
  *  resumes after a short debounce once scrolling stops. Either way it eases
@@ -38,7 +39,13 @@ export function useAutoScrollRow(
     const step = (t: number) => {
       const dt = (t - last) / 1000
       last = t
-      const half = el.scrollWidth / 2
+      // Measured between the two copies: scrollWidth / 2 would also count the
+      // row's padding and be a few pixels off.
+      const first = el.children[0] as HTMLElement | undefined
+      const second = el.children[el.children.length / 2] as HTMLElement | undefined
+      const half = first && second ? second.offsetLeft - first.offsetLeft : 0
+      const period = String(half)
+      if (el.dataset.loopPeriod !== period) el.dataset.loopPeriod = period
       if (half > 0) {
         if (!initializedRef.current) {
           initializedRef.current = true
@@ -91,6 +98,7 @@ export function useAutoScrollRow(
     el.addEventListener('touchstart', onTouchStart, { passive: true })
     return () => {
       cancelAnimationFrame(raf)
+      delete el.dataset.loopPeriod
       window.clearTimeout(wheelResumeTimeoutRef.current)
       el.removeEventListener('wheel', onWheel)
       el.removeEventListener('pointerdown', onPointerDown)

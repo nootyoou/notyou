@@ -948,21 +948,6 @@ body.passion-fixed-lock {
   align-items: flex-start;
   gap: 12px;
 }
-.passion-modal-icon {
-  width: 32px;
-  height: 32px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 2px solid var(--pm-surface);
-  background: var(--pm-surface);
-  color: var(--pm-border);
-}
-.passion-modal-icon svg {
-  width: 18px;
-  height: 18px;
-}
 .passion-modal-title {
   font-size: 22px;
   text-transform: uppercase;
@@ -1123,6 +1108,8 @@ body.passion-fixed-lock {
   width: min(60%, 420px);
   height: 4px;
   background: var(--p-shadow-tint);
+  /* cuts the thumb off at the track's ends, but not above or below it */
+  clip-path: inset(-4px 0);
   z-index: 3;
 }
 .passion-scroll-progress__thumb {
@@ -1131,7 +1118,7 @@ body.passion-fixed-lock {
   width: 46px;
   height: 8px;
   background: var(--p-border);
-  transform: translate(-50%, -50%);
+  transform: translateY(-50%);
 }
 @media (max-width: 1024px) {
   .passion-gallery-card {

@@ -2,6 +2,8 @@
 import { useEffect, useState } from 'react'
 import { Modal } from '@/components/admin/Modal'
 import { FormInput } from '@/components/admin/FormInput'
+import { MonthField } from '@/components/admin/MonthField'
+import { computePeriod } from '@/lib/monthDate'
 import { ImageUpload } from '@/components/admin/ImageUpload'
 import { ToggleSwitch } from '@/components/common/ToggleSwitch'
 import { Button } from '@/components/common/Button'
@@ -43,6 +45,13 @@ export function LeadershipModal({ isOpen, onClose, initialData, onCreate, onUpda
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [saving, setSaving] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
+  // period follows the dates until the admin types their own; clearing it returns to auto
+  const [periodAuto, setPeriodAuto] = useState(true)
+  const setDates = (patch: Partial<typeof emptyForm>) =>
+    setForm((f) => {
+      const next = { ...f, ...patch }
+      return periodAuto ? { ...next, period: computePeriod(next.start_date, next.end_date) } : next
+    })
   useEffect(() => {
     if (!isOpen) return
     if (initialData) {
@@ -59,8 +68,11 @@ export function LeadershipModal({ isOpen, onClose, initialData, onCreate, onUpda
         position_order: initialData.position_order?.toString() || '0',
         is_visible: initialData.is_visible,
       })
+      const auto = computePeriod(initialData.start_date, initialData.end_date)
+      setPeriodAuto(!initialData.period || initialData.period === auto)
     } else {
       setForm(emptyForm)
+      setPeriodAuto(true)
     }
     setErrors({})
     setSubmitError(null)
@@ -154,23 +166,21 @@ export function LeadershipModal({ isOpen, onClose, initialData, onCreate, onUpda
       <FormInput
         label="Period"
         name="period"
-        placeholder="e.g. 01/2025 - Present"
+        placeholder={periodAuto ? 'Calculated from the dates' : 'e.g. 01/2025 - Present'}
         value={form.period}
-        onChange={(v) => setForm((f) => ({ ...f, period: v }))}
+        onChange={(v) => {
+          if (v.trim()) {
+            setPeriodAuto(false)
+            setForm((f) => ({ ...f, period: v }))
+          } else {
+            setPeriodAuto(true)
+            setForm((f) => ({ ...f, period: computePeriod(f.start_date, f.end_date) }))
+          }
+        }}
       />
       <div className="form-row">
-        <FormInput
-          label="Start date"
-          name="start_date"
-          value={form.start_date}
-          onChange={(v) => setForm((f) => ({ ...f, start_date: v }))}
-        />
-        <FormInput
-          label="End date"
-          name="end_date"
-          value={form.end_date}
-          onChange={(v) => setForm((f) => ({ ...f, end_date: v }))}
-        />
+        <MonthField label="Start date" name="start_date" value={form.start_date} onChange={(v) => setDates({ start_date: v })} />
+        <MonthField label="End date" name="end_date" allowPresent value={form.end_date} onChange={(v) => setDates({ end_date: v })} />
       </div>
       <FormInput
         label="Achievements"
@@ -185,6 +195,7 @@ export function LeadershipModal({ isOpen, onClose, initialData, onCreate, onUpda
         section="passion"
         currentImage={form.image_url || null}
         onUpload={(url) => setForm((f) => ({ ...f, image_url: url }))}
+        frame={{ aspect: 3 / 4, where: 'Leadership card' }}
       />
       <div className="form-row">
         <FormInput

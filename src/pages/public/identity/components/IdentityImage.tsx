@@ -1,5 +1,6 @@
 // src/pages/public/identity/components/IdentityImage.tsx
 import { useState } from 'react'
+import { FramedImg } from '@/components/common/FramedImg'
 
 interface IdentityImageProps {
   src: string | null | undefined
@@ -15,8 +16,10 @@ export function IdentityImage({ src, alt, initials, size = 'lg', className = '' 
     return <div className={`identity-photo-fallback identity-photo-fallback--${size} ${className}`}>{initials}</div>
   }
   return (
-    <img
+    <FramedImg
       src={src}
+      // The modal always shows the whole photo; the admin framing is for the hero/cards only.
+      framed={size !== 'modal'}
       alt={alt}
       loading="lazy"
       className={`identity-photo identity-photo--${size} ${className}`}

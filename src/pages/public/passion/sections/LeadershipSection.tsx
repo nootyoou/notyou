@@ -45,11 +45,10 @@ function LeadershipCard({
             subtitle: item.position,
             description: item.description,
             achievements: item.achievements || undefined,
-            icon: item.icon_type,
           })
         }
       >
-        <ImageOrInitials src={resolvedImage} alt={`${item.organization} — ${personName}`} initials={getOrgInitials(item.organization)} />
+        <ImageOrInitials key={resolvedImage} src={resolvedImage} alt={`${item.organization} — ${personName}`} initials={getOrgInitials(item.organization)} />
       </button>
       <div className="passion-leadership-card__org-band">{item.organization}</div>
       <div className="passion-leadership-card__role-band">

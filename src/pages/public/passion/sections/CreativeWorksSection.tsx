@@ -9,7 +9,7 @@ import type { PassionModalData } from '../components/PassionModal'
 import type { CreativeCategory, CreativeWork } from '@/types'
 const CATEGORIES: { value: CreativeCategory; label: string }[] = [
   { value: 'digital', label: 'Digital' },
-  { value: 'traditional', label: 'Traditional' },
+  { value: 'traditional', label: 'Hand-Drawn' },
   { value: 'stickers', label: 'Stickers' },
 ]
 const ALL_VALUE = 'all' as const
@@ -85,6 +85,8 @@ export function CreativeWorksSection({ items, loading, onImageClick }: CreativeW
         alt={work.title}
         initials={getOrgInitials(work.title)}
         className="passion-creative-tile__img"
+        // Tile width follows the image's own shape, so a clipping frame doesn't fit here.
+        framed={false}
         onLoad={(img) => report(work.id, img)}
       />
     </button>

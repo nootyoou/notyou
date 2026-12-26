@@ -22,8 +22,8 @@ export default function IdentityPage() {
   const [showBanner, setShowBanner] = useState(true)
 
   const imageUrls = useMemo(
-    () => [profile?.photo_url, ...CHIBI_IMAGE_URLS].filter((u): u is string => Boolean(u)),
-    [profile?.photo_url]
+    () => [profile?.photo_url, profile?.photo_url_dark, ...CHIBI_IMAGE_URLS].filter((u): u is string => Boolean(u)),
+    [profile?.photo_url, profile?.photo_url_dark]
   )
   const { ready, progress } = usePageReady({ dataLoading: loading, imageUrls })
 

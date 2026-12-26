@@ -1,4 +1,6 @@
 // src/lib/preloadImages.ts
+import { stripFraming } from './imageFraming'
+
 export function collectImageUrls(records: unknown[]): string[] {
   const urls = new Set<string>()
   const isImageKey = (key: string) => /(image|photo|logo|avatar|thumbnail|cover|banner)_url$/i.test(key)
@@ -40,7 +42,7 @@ export function preloadImagesWithProgress(
       }
       img.onload = finish
       img.onerror = finish
-      img.src = url
+      img.src = stripFraming(url)
     })
   const allDone = Promise.all(unique.map(loadOne)).then(() => undefined)
   const fallback = new Promise<void>((resolve) => {

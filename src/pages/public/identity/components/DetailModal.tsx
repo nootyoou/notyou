@@ -3,6 +3,7 @@ import { useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { IdentityImage } from './IdentityImage'
 import { Frame } from './Frame'
+import { stripFraming } from '@/lib/imageFraming'
 
 interface DetailModalProps {
   photoSrc?: string | null
@@ -68,7 +69,7 @@ export function DetailModal({
           <Frame tier="iv" className="museum-modal__placard" contentClassName="museum-modal__placard-content">
             {badgeSrc && (
               <div className="identity-detail-modal__badge museum-modal__stamp">
-                <img src={badgeSrc} alt={badgeAlt || ''} />
+                <img src={stripFraming(badgeSrc)} alt={badgeAlt || ''} />
               </div>
             )}
             <h3 id="identity-detail-modal-title" className="museum-modal__title">

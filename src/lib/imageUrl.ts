@@ -14,29 +14,31 @@ export function getPlaceholder(section: ImageSection): string {
 /**
  * Google Drive "share" links (…/file/d/FILE_ID/view, …?id=FILE_ID, …/open?id=FILE_ID)
  * point at an HTML viewer page, not the raw image — an <img> tag can't render them
- * directly. This rewrites them to Drive's direct-content endpoint instead.
+ * directly. This rewrites them to Google's image CDN (lh3.googleusercontent.com/d/ID).
  *
- * Requires the file to be shared as "Anyone with the link". Very large files can
- * still show Drive's "can't scan this file for viruses" interstitial instead of the
- * image — that's a Google-side limitation, not something a URL rewrite can fix.
+ * Don't use `drive.google.com/uc?export=view&id=…`: it redirects to
+ * drive.usercontent.google.com, which sends `Cross-Origin-Resource-Policy: same-site`,
+ * so browsers block it inside an <img> on any non-Google site
+ * (ERR_BLOCKED_BY_RESPONSE.NotSameSite). Old saved links in that format are
+ * converted too, since this function is safe to run on any URL.
+ *
+ * Requires the file to be shared as "Anyone with the link". lh3 also answers 429
+ * when the Referer is http://localhost, which is why index.html sets
+ * <meta name="referrer" content="no-referrer">.
  */
 export function normalizeImageUrl(input: string): string {
   const trimmed = input.trim()
 
+  if (!/drive\.(usercontent\.)?google\.com|docs\.google\.com/.test(trimmed)) return trimmed
+
   const patterns = [
-    /drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/, // .../file/d/FILE_ID/view
-    /drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/, // .../open?id=FILE_ID
-    /drive\.google\.com\/uc\?id=([a-zA-Z0-9_-]+)/, // .../uc?id=FILE_ID
-    /[?&]id=([a-zA-Z0-9_-]+)/, // any other ?id=FILE_ID variant
+    /\/file\/d\/([a-zA-Z0-9_-]+)/, // .../file/d/FILE_ID/view
+    /[?&]id=([a-zA-Z0-9_-]+)/, // open?id=, uc?id=, uc?export=view&id=, download?id=
   ]
 
-  if (/drive\.google\.com/.test(trimmed)) {
-    for (const pattern of patterns) {
-      const match = trimmed.match(pattern)
-      if (match) {
-        return `https://drive.google.com/uc?export=view&id=${match[1]}`
-      }
-    }
+  for (const pattern of patterns) {
+    const match = trimmed.match(pattern)
+    if (match) return `https://lh3.googleusercontent.com/d/${match[1]}`
   }
 
   return trimmed

@@ -10,6 +10,8 @@ import { HeroSection, LeadershipSection, CreativeWorksSection, GallerySection, C
 import { usePassionData } from './hooks/usePassionData'
 import { usePassionSections } from './hooks/usePassionSections'
 import { usePublicData } from '@/contexts/PublicDataContext'
+import { useTheme } from '@/contexts/ThemeContext'
+import { pickThemedImage } from '@/lib/themedImage'
 import { usePageReady } from '@/hooks/usePageReady'
 import { collectImageUrls } from '@/lib/preloadImages'
 import './passion.css'
@@ -36,12 +38,20 @@ export default function PassionPage() {
   const { pageContent, loading: contentLoading } = usePassionData()
   const { leadership, creativeWorks, carouselPhotos, loading: sectionsLoading } = usePassionSections()
   const { profile } = usePublicData()
+  const { theme } = useTheme()
   const imageUrls = useMemo(
     () =>
-      [profile?.photo_url, ...collectImageUrls([leadership, creativeWorks, carouselPhotos])].filter(
+      [
+        // both theme variants, so switching theme doesn't flash
+        pageContent?.image_url,
+        pageContent?.image_url_dark,
+        profile?.photo_url,
+        profile?.photo_url_dark,
+        ...collectImageUrls([leadership, creativeWorks, carouselPhotos]),
+      ].filter(
         (u): u is string => Boolean(u)
       ),
-    [profile?.photo_url, leadership, creativeWorks, carouselPhotos]
+    [pageContent, profile?.photo_url, profile?.photo_url_dark, leadership, creativeWorks, carouselPhotos]
   )
   const { ready, progress } = usePageReady({ dataLoading: contentLoading || sectionsLoading, imageUrls })
   const [activeIndex, setActiveIndex] = useState(0)
@@ -128,7 +138,7 @@ export default function PassionPage() {
           <LeadershipSection
             items={leadership}
             loading={sectionsLoading}
-            photoUrl={profile?.photo_url}
+            photoUrl={pickThemedImage(theme, profile?.photo_url, profile?.photo_url_dark)}
             personName={profile?.name || ''}
             onImageClick={openModal}
           />

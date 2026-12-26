@@ -93,6 +93,7 @@ export function CarouselPhotoModal({ isOpen, onClose, initialData, onCreate, onU
         section="passion"
         currentImage={form.image_url || null}
         onUpload={(url) => setForm((f) => ({ ...f, image_url: url }))}
+        frame={{ aspect: 1, where: 'Gallery card' }}
       />
       {errors.image_url && <div className="field-error" style={{ marginTop: -8, marginBottom: 12 }}>{errors.image_url}</div>}
       <FormInput

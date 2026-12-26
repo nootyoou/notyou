@@ -1,6 +1,7 @@
 // src/pages/public/identity/components/GalleryBackground.tsx
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
 import { supabase } from '@/lib/supabase'
+import { stripFraming } from '@/lib/imageFraming'
 
 /** Fired by ChibiIdentity: detail = true when the chibi starts raging, false when it lands. */
 export const CHIBI_RAGE_EVENT = 'identity-chibi-rage'
@@ -177,7 +178,7 @@ export function GalleryBackground({ scrollerRef }: { scrollerRef: RefObject<HTML
               >
                 <div className="gallery-bg__icon">
                   {f.icon ? (
-                    <img src={f.icon} alt="" loading="lazy" draggable={false} />
+                    <img src={stripFraming(f.icon)} alt="" loading="lazy" draggable={false} />
                   ) : (
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                       {GLYPHS[f.glyph]}

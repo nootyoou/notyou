@@ -1,6 +1,8 @@
 // src/pages/public/passion/sections/HeroSection.tsx
 import { useEffect, useState } from 'react'
 import { getPersonInitials } from '@/lib/initials'
+import { useTheme } from '@/contexts/ThemeContext'
+import { pickThemedImage } from '@/lib/themedImage'
 import { ImageOrInitials } from '../components/ImageOrInitials'
 import { useWanderRotation } from '../hooks/useWanderRotation'
 import type { PageContent } from '@/types'
@@ -18,6 +20,8 @@ interface HeroSectionProps {
 }
 
 export function HeroSection({ content, name, menuItems }: HeroSectionProps) {
+  const { theme } = useTheme()
+  const photoUrl = pickThemedImage(theme, content?.image_url, content?.image_url_dark)
   const rotation = useWanderRotation()
   const [selected, setSelected] = useState(0)
 
@@ -50,7 +54,8 @@ export function HeroSection({ content, name, menuItems }: HeroSectionProps) {
             <span className="passion-device__camera" aria-hidden="true" />
             <div className="passion-device__screen">
               <ImageOrInitials
-                src={content?.image_url || null}
+                key={photoUrl}
+                src={photoUrl}
                 alt={name}
                 initials={getPersonInitials(name)}
                 className="passion-hero__img"

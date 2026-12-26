@@ -160,6 +160,7 @@ export function ProjectModal({ isOpen, onClose, initialData, onCreate, onUpdate 
         section="intellect"
         currentImage={form.image_url || null}
         onUpload={(url) => setForm((f) => ({ ...f, image_url: url }))}
+        frame={{ aspect: 16 / 10, where: 'Project card' }}
       />
       <MultiImageUpload
         label="Additional images"

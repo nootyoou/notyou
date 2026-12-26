@@ -1,5 +1,6 @@
 import { useState, type ImgHTMLAttributes } from 'react'
 import { getPlaceholder, type ImageSection } from '@/lib/imageUrl'
+import { stripFraming } from '@/lib/imageFraming'
 
 interface ImageWithFallbackProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, 'src' | 'onError'> {
   src: string | null | undefined
@@ -13,16 +14,20 @@ interface ImageWithFallbackProps extends Omit<ImgHTMLAttributes<HTMLImageElement
  */
 export function ImageWithFallback({ src, section, alt, ...rest }: ImageWithFallbackProps) {
   const placeholder = getPlaceholder(section)
-  const [failed, setFailed] = useState(false)
+  // Remember *which* src failed, so pasting a new link retries instead of
+  // staying stuck on the placeholder from the previous broken one.
+  const [failedSrc, setFailedSrc] = useState<string | null>(null)
 
-  const resolvedSrc = !src || failed ? placeholder : src
+  // The framing fragment (#frame=…) isn't part of the image; see lib/imageFraming.ts.
+  const cleanSrc = stripFraming(src)
+  const resolvedSrc = !cleanSrc || failedSrc === cleanSrc ? placeholder : cleanSrc
 
   return (
     <img
       src={resolvedSrc}
       alt={alt || ''}
       onError={() => {
-        if (!failed) setFailed(true)
+        if (cleanSrc && resolvedSrc === cleanSrc) setFailedSrc(cleanSrc)
       }}
       {...rest}
     />

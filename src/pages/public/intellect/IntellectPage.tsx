@@ -24,10 +24,15 @@ export default function IntellectPage() {
 
   const imageUrls = useMemo(
     () =>
-      [profile?.photo_url, ...collectImageUrls([projects, skills, certifications, academicProjects])].filter(
+      [
+        // both theme variants, so switching theme doesn't flash
+        pageContent?.image_url,
+        pageContent?.image_url_dark,
+        ...collectImageUrls([projects, skills, certifications, academicProjects]),
+      ].filter(
         (u): u is string => Boolean(u)
       ),
-    [profile?.photo_url, projects, skills, certifications, academicProjects]
+    [pageContent, projects, skills, certifications, academicProjects]
   )
   const { ready, progress } = usePageReady({ dataLoading: loading, imageUrls })
 
@@ -60,8 +65,9 @@ export default function IntellectPage() {
       <GeometricBackground />
       <div className="intellect-grain" aria-hidden="true" />
       <Header pageType="intellect" />
+      {/* outside <main> so it can span the full screen before it shrinks into the column */}
+      <HeroSection content={pageContent} name={profile?.name || ''} />
       <main className="intellect-main">
-        <HeroSection content={pageContent} name={profile?.name || ''} />
         <ProjectsSection projects={projects} />
         <SkillsSection skills={skills} />
         <CertificationsSection certifications={certifications} />

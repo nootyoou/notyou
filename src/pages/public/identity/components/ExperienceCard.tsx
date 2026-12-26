@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { IdentityImage } from './IdentityImage'
 import { DetailModal } from './DetailModal'
 import { Frame } from './Frame'
+import { FramedImg } from '@/components/common/FramedImg'
 import { getOrgInitials } from '@/lib/initials'
 import type { Experience } from '@/types'
 
@@ -32,8 +33,8 @@ export function ExperienceCard({ item }: { item: Experience }) {
         <div className="identity-card__photo">
           <IdentityImage src={logoUrl} alt={`${item.company} photo`} initials={getOrgInitials(item.company)} size="card" />
           {photoUrl && (
-            <div className="identity-card__badge">
-              <img src={photoUrl} alt={`${item.company} photo`} />
+            <div className="identity-card__badge identity-card__badge--logo">
+              <FramedImg src={photoUrl} alt={`${item.company} photo`} />
             </div>
           )}
         </div>
@@ -64,10 +65,10 @@ export function ExperienceCard({ item }: { item: Experience }) {
       </article>
       {detailOpen && (
         <DetailModal
-          photoSrc={photoUrl}
+          photoSrc={logoUrl}
           photoAlt={`${item.company} photo`}
           photoInitials={getOrgInitials(item.company)}
-          badgeSrc={logoUrl}
+          badgeSrc={photoUrl}
           badgeAlt={`${item.company} logo`}
           title={item.company}
           subtitle={item.position}

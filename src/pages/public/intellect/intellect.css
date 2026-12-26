@@ -45,7 +45,9 @@
   --it-hero-ink-shadow: 0 2px 18px rgba(0, 0, 0, 0.35);
   position: relative;
   min-height: 100vh;
+  /* clip, not hidden: hidden would make this a scroll container and break the sticky hero */
   overflow-x: hidden;
+  overflow-x: clip;
   color: var(--it-text);
   font-family: var(--it-font-body);
   background: linear-gradient(160deg, #eef3fb 0%, #f7fafe 55%, #eaf1fb 100%);
@@ -186,7 +188,8 @@
   display: flex;
   flex-direction: column;
   gap: 64px;
-  padding: 140px 64px 96px;
+  /* the hero sits above <main> now, so the top padding is just the gap under it */
+  padding: 64px 64px 96px;
   max-width: 1200px;
   margin: 0 auto;
 }
@@ -316,13 +319,102 @@
   }
 }
 
-/* ===== Hero: full-bleed photo, thin shade, text bottom-left ===== */
+/* ===== Hero: full-bleed photo, thin shade, text bottom-left =====
+   Starts full-screen and shrinks to its docked size as you scroll, grows back at the top.
+   The panel itself never changes size: only its clip-path window shrinks.
+   Modern browsers run it as a CSS scroll-driven animation (off the main thread, no JS);
+   elsewhere HeroSection writes --hero-p (0 = full screen, 1 = docked) on scroll. */
 .intellect-hero {
+  --hero-p: 0;
+  --hero-full: 100vh;
+  --hero-dist: 70vh; /* scroll distance of the shrink (also the animation-range below) */
+  --hero-top: 140px; /* docked: room under the fixed header */
+  --hero-w: calc(min(100cqw, 1200px) - 128px); /* docked: the content column */
+  --hero-h: clamp(420px, 62vh, 620px); /* docked height */
+  --hero-panel-h: max(var(--hero-full), calc(var(--hero-top) + var(--hero-h)));
+  --hero-below: calc(var(--hero-panel-h) - var(--hero-top) - var(--hero-h));
+  --hero-side: calc((100cqw - var(--hero-w)) / 2);
   position: relative;
   z-index: 1;
+  height: calc(var(--hero-dist) + var(--hero-panel-h));
+  /* the clipped-away strip under the docked panel takes no room in the page */
+  margin-bottom: calc(-1 * var(--hero-below));
+}
+@supports (height: 100svh) {
+  .intellect-hero {
+    --hero-full: 100svh;
+  }
+}
+.intellect-hero__sticky {
+  position: sticky;
+  top: 0;
+  container-type: inline-size; /* 100cqw = the panel width */
 }
 .intellect-hero__panel {
-  min-height: clamp(420px, 62vh, 620px);
+  width: 100%;
+  height: var(--hero-panel-h);
+  border-radius: 0;
+  /* fallback path: driven by --hero-p */
+  clip-path: inset(
+    calc(var(--hero-top) * var(--hero-p))
+    calc(var(--hero-side) * var(--hero-p))
+    calc(var(--hero-below) * var(--hero-p))
+    round calc(22px * var(--hero-p))
+  );
+}
+/* a full-screen backdrop filter re-renders every scrolled frame; the photo covers the
+   panel anyway. The hover lift would push a full-screen panel off the edges. */
+.intellect-page .intellect-hero__panel,
+.intellect-page .intellect-hero__panel:hover {
+  transform: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+@keyframes intellect-hero-dock {
+  from {
+    clip-path: inset(0px 0px 0px 0px round 0px);
+  }
+  to {
+    clip-path: inset(var(--hero-top) var(--hero-side) var(--hero-below) round 22px);
+  }
+}
+@keyframes intellect-hero-text-dock {
+  to {
+    translate: var(--hero-side) calc(-1 * var(--hero-below));
+  }
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .intellect-hero__panel {
+      animation: intellect-hero-dock linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px 70vh;
+    }
+    .intellect-hero__panel > .intellect-hero__text {
+      animation: intellect-hero-text-dock linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px 70vh;
+    }
+  }
+}
+@media (max-width: 1024px) {
+  .intellect-hero {
+    --hero-top: 120px;
+    --hero-w: calc(100cqw - 80px);
+  }
+}
+@media (max-width: 640px) {
+  .intellect-hero {
+    --hero-top: 100px;
+    --hero-w: calc(100cqw - 40px);
+    --hero-h: 480px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .intellect-hero {
+    --hero-p: 1;
+    --hero-dist: 0px;
+  }
 }
 .intellect-hero__panel > .intellect-hero__img {
   position: absolute;
@@ -355,9 +447,12 @@
 .intellect-hero__panel > .intellect-hero__text {
   position: absolute;
   z-index: 3;
-  left: 48px;
-  bottom: 44px;
-  max-width: min(820px, calc(100% - 96px));
+  /* full screen: lines up with the content column; docked: 48px in from the panel edge */
+  /* 48px / 44px in from the clip window's edges (fallback path; the scroll-driven
+     animation moves it with translate instead) */
+  left: calc(48px + var(--hero-side) * var(--hero-p));
+  bottom: calc(44px + var(--hero-below) * var(--hero-p));
+  max-width: min(820px, calc(var(--hero-w) - 96px));
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -735,26 +830,23 @@
 }
 @media (max-width: 1024px) {
   .intellect-main {
-    padding: 120px 40px 80px;
+    padding: 48px 40px 80px;
     gap: 48px;
   }
 }
 @media (max-width: 640px) {
   .intellect-main {
-    padding: 100px 20px 64px;
+    padding: 40px 20px 64px;
     gap: 40px;
   }
   /* mobile: 3D shape bottom-center */
   .intellect-shape {
     left: 50%;
   }
-  .intellect-hero__panel {
-    min-height: 480px;
-  }
   .intellect-hero__panel > .intellect-hero__text {
     left: 14px;
-    right: 14px;
-    bottom: 16px;
+    right: calc(14px + 2 * var(--hero-side));
+    bottom: calc(16px + var(--hero-below) * var(--hero-p));
     max-width: none;
   }
   .intellect-project-grid,
@@ -1077,4 +1169,183 @@
 }
 .intellect-modal > .intellect-modal__close {
   z-index: 4;
+}
+
+/* ===== Projects: infinite carousel of expanding panels =====
+   The centre panel is open at a fixed share of the width; up to 3 slim panels peek on
+   each side (fewer on smaller screens) and fade toward the edges. */
+/* dot navigation under the carousel: a small hit area around each visible dot */
+.intellect-carousel__dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: -8px;
+}
+.intellect-carousel__dot {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.intellect-carousel__dot::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--it-chip-border);
+  transition: width 0.35s ease, background 0.35s ease;
+}
+.intellect-carousel__dot:hover::before {
+  background: var(--it-accent);
+}
+.intellect-carousel__dot.is-active::before {
+  width: 22px;
+  background: var(--it-accent);
+}
+.intellect-carousel__dot:focus-visible,
+.intellect-panels:focus-visible {
+  outline: 2px solid var(--it-accent);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+.intellect-panels {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  min-height: 240px;
+  transition: height 0.55s cubic-bezier(0.25, 0.8, 0.25, 1);
+  touch-action: pan-y; /* horizontal swipes go to the carousel, vertical ones scroll */
+}
+.intellect-panel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  border-radius: 22px;
+  overflow: hidden;
+  isolation: isolate;
+  color: #ffffff;
+  background: linear-gradient(150deg, #3b82f6 0%, #1e3a8a 60%, #0b1b3f 100%);
+  transition:
+    transform 0.55s cubic-bezier(0.25, 0.8, 0.25, 1),
+    width 0.55s cubic-bezier(0.25, 0.8, 0.25, 1),
+    opacity 0.45s ease;
+}
+.intellect-panel[data-dist='2'] {
+  opacity: 0.75;
+}
+.intellect-panel[data-dist='3'] {
+  opacity: 0.45;
+}
+/* waiting just outside an edge */
+.intellect-panel[data-hidden] {
+  opacity: 0;
+  pointer-events: none;
+}
+.intellect-panel > .intellect-panel__img {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s ease;
+}
+.intellect-panel.is-open > .intellect-panel__img {
+  transform: scale(1.03);
+}
+.intellect-panel .intellect-image-fallback.intellect-panel__img {
+  background: transparent;
+  color: rgba(255, 255, 255, 0.16);
+  font-size: clamp(64px, 10vw, 180px);
+}
+.intellect-panel__shade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: rgba(5, 12, 30, 0.55);
+  transition: background 0.4s ease;
+}
+/* open: just the picture; a light tint on hover says it can be clicked */
+.intellect-panel.is-open .intellect-panel__shade {
+  background: rgba(5, 12, 30, 0);
+}
+.intellect-panel.is-open:hover .intellect-panel__shade {
+  background: rgba(5, 12, 30, 0.12);
+}
+
+/* collapsed strip */
+.intellect-panel__toggle {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 22px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: opacity 0.25s ease;
+}
+/* open: the button stays clickable (it opens the details); only the strip labels fade */
+.intellect-panel__toggle > * {
+  transition: opacity 0.25s ease;
+}
+.intellect-panel.is-open .intellect-panel__toggle > * {
+  opacity: 0;
+}
+.intellect-panel__strip-title {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-family: var(--it-font-heading);
+  font-size: 18px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-height: 100%;
+  min-height: 0;
+  flex: 0 1 auto;
+}
+.intellect-panel__strip-year {
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+.intellect-panel__toggle:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: -4px;
+}
+
+/* phones: one thin sliver on each side */
+@media (max-width: 768px) {
+  .intellect-panels {
+    margin-inline: -8px;
+    border-radius: 18px;
+  }
+  .intellect-panel {
+    border-radius: 18px;
+  }
+  .intellect-panel__toggle > * {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .intellect-panels,
+  .intellect-panel,
+  .intellect-panel > .intellect-panel__img,
+  .intellect-panel__toggle {
+    transition: none;
+  }
 }

@@ -20,7 +20,7 @@ type DeleteTarget =
   | { type: 'photo'; id: string; label: string }
 const CREATIVE_CATEGORIES: { value: CreativeCategory; label: string }[] = [
   { value: 'digital', label: 'Digital' },
-  { value: 'traditional', label: 'Traditional' },
+  { value: 'traditional', label: 'Hand-Drawn' },
   { value: 'stickers', label: 'Stickers' },
 ]
 export function PassionManagementPage() {
@@ -103,7 +103,7 @@ export function PassionManagementPage() {
         </div>
         <div className="admin-card" style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
           <ImageWithFallback
-            src={pageContent.data?.image_url}
+            src={pageContent.data?.image_url || pageContent.data?.image_url_dark}
             section="passion"
             alt=""
             style={{ width: 56, height: 56, objectFit: 'cover', border: '2px solid var(--border)', flexShrink: 0 }}

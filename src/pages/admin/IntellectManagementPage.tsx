@@ -136,7 +136,7 @@ export function IntellectManagementPage() {
         </div>
         <div className="admin-card" style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
           <ImageWithFallback
-            src={pageContent.data?.image_url}
+            src={pageContent.data?.image_url || pageContent.data?.image_url_dark}
             section="intellect"
             alt=""
             style={{ width: 56, height: 56, objectFit: 'cover', border: '2px solid var(--border)', flexShrink: 0 }}

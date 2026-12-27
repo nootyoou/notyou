@@ -72,8 +72,10 @@ export function useProjects() {
   }
 
   const update = async (id: string, payload: Partial<Project>, technologies: string[]) => {
-    const { error: err } = await supabase.from('projects').update(payload).eq('id', id)
+    const { data: result, error: err } = await supabase.from('projects').update(payload).eq('id', id).select('id')
     if (err) throw err
+    // RLS filters rows instead of failing: no row back means nothing was written.
+    if (!result?.length) throw new Error('Nothing was saved. Your admin session may have expired — log in again.')
     await replaceTechnologies(id, technologies)
     await fetchData()
   }

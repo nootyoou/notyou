@@ -30,6 +30,8 @@ export function useProfile() {
       .eq('id', data.id)
       .select()
     if (err) throw err
+    // RLS filters rows instead of failing: no row back means nothing was written.
+    if (!result?.length) throw new Error('Nothing was saved. Your admin session may have expired — log in again.')
     setData(result[0])
     return result[0]
   }

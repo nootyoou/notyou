@@ -80,8 +80,7 @@ export function LeadershipModal({ isOpen, onClose, initialData, onCreate, onUpda
   const validate = () => {
     const next: Record<string, string> = {}
     if (!form.organization.trim()) next.organization = 'Organization is required.'
-    if (!form.position.trim()) next.position = 'Position/role is required.'
-    if (!form.description.trim()) next.description = 'Description is required.'
+    // Role and description may be blank: the DB columns are NOT NULL, so blanks are saved as ''.
     setErrors(next)
     return Object.keys(next).length === 0
   }
@@ -148,20 +147,16 @@ export function LeadershipModal({ isOpen, onClose, initialData, onCreate, onUpda
         <FormInput
           label="Role"
           name="position"
-          required
           value={form.position}
           onChange={(v) => setForm((f) => ({ ...f, position: v }))}
-          error={errors.position}
         />
       </div>
       <FormInput
         label="Description"
         name="description"
         type="textarea"
-        required
         value={form.description}
         onChange={(v) => setForm((f) => ({ ...f, description: v }))}
-        error={errors.description}
       />
       <FormInput
         label="Period"

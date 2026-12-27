@@ -64,7 +64,9 @@ export function useSupabaseTable<T extends WithId>(
         .eq('id', id)
         .select()
       if (err) throw err
-      const row = result?.[0] as T
+      // RLS filters rows instead of failing: no row back means nothing was written.
+      if (!result?.length) throw new Error('Nothing was saved. Your admin session may have expired — log in again.')
+      const row = result[0] as T
       setData((prev) => prev.map((item) => (item.id === id ? row : item)))
       return row
     },

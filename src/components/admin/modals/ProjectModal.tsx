@@ -31,6 +31,7 @@ const emptyForm = {
   image_url: '',
   live_demo_url: '',
   github_url: '',
+  show_github: false,
   blog_url: '',
   year: '',
   category: '',
@@ -57,6 +58,7 @@ export function ProjectModal({ isOpen, onClose, initialData, onCreate, onUpdate 
         image_url: initialData.image_url || '',
         live_demo_url: initialData.live_demo_url || '',
         github_url: initialData.github_url || '',
+        show_github: initialData.show_github ?? false,
         blog_url: initialData.blog_url || '',
         year: initialData.year?.toString() || '',
         category: initialData.category || '',
@@ -95,6 +97,7 @@ export function ProjectModal({ isOpen, onClose, initialData, onCreate, onUpdate 
         additional_images: additionalImages.length ? additionalImages : null,
         live_demo_url: form.live_demo_url.trim() || null,
         github_url: form.github_url.trim() || null,
+        show_github: form.show_github,
         blog_url: form.blog_url.trim() || null,
         year: form.year ? Number(form.year) : null,
         category: form.category.trim() || null,
@@ -224,6 +227,12 @@ export function ProjectModal({ isOpen, onClose, initialData, onCreate, onUpdate 
           onChange={(v) => setForm((f) => ({ ...f, position: v }))}
         />
       </div>
+      <ToggleSwitch
+        checked={form.show_github}
+        onChange={(v) => setForm((f) => ({ ...f, show_github: v }))}
+        label="Show GitHub button"
+      />
+      <div style={{ height: 8 }} />
       <ToggleSwitch
         checked={form.is_featured}
         onChange={(v) => setForm((f) => ({ ...f, is_featured: v }))}

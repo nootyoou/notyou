@@ -88,6 +88,8 @@ export interface Project {
   additional_images: string[] | null
   live_demo_url: string | null
   github_url: string | null
+  /** The GitHub link is only on the site when this is on. */
+  show_github: boolean
   blog_url: string | null
   year: number | null
   category: string | null

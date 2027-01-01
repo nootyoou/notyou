@@ -512,17 +512,24 @@ html:has(.intellect-page)::-webkit-scrollbar-thumb:active {
   font-size: 28px;
 }
 .intellect-badge {
-  position: absolute;
-  top: 12px;
-  right: 12px;
+  flex-shrink: 0;
   font-size: 10px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  padding: 4px 10px;
+  padding: 3px 9px;
+  border: 1px solid var(--it-chip-border);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.92);
-  color: #1d4ed8;
+  background: var(--it-chip-bg);
+  color: var(--it-accent);
+}
+.intellect-project-card__labels {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin-top: 4px;
 }
 .intellect-project-card__body {
   flex: 1;
@@ -701,7 +708,7 @@ html:has(.intellect-page)::-webkit-scrollbar-thumb:active {
 }
 
 /* ===== Detail modal =====
-   Tablet and desktop: a 16:9 picture with the text on its lower part.
+   Tablet and desktop: the whole picture on the left, the text on a glass card beside it.
    Phone: a glass card, 16:9 picture on top, text below, as tall as the text needs. */
 .intellect-modal-overlay {
   position: fixed;
@@ -728,22 +735,29 @@ html:has(.intellect-page)::-webkit-scrollbar-thumb:active {
   background: rgba(3, 6, 14, 0.5);
 }
 .intellect-modal {
-  /* text over the picture */
-  --it-text: var(--it-hero-ink);
-  --it-sub: var(--it-hero-ink-sub);
-  --it-accent: var(--it-hero-ink);
-  --it-on-accent: rgb(var(--it-hero-shade));
-  --it-chip-bg: rgba(255, 255, 255, 0.14);
-  --it-chip-border: rgba(255, 255, 255, 0.35);
+  --it-text: #0a1220;
+  --it-sub: #46506a;
+  --it-accent: #2563eb;
+  --it-on-accent: #ffffff;
+  --it-chip-bg: rgba(37, 99, 235, 0.1);
+  --it-chip-border: rgba(37, 99, 235, 0.3);
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  width: min(1080px, 100%, 86vh * 16 / 9);
-  aspect-ratio: 16 / 9;
+  display: flex;
+  width: min(1120px, 100%);
   border-radius: 28px;
   color: var(--it-text);
   box-shadow: 0 0 0 1px var(--lens-rim-soft), 0 30px 80px -20px rgba(4, 10, 30, 0.55);
   animation: intellectModalOpen 0.9s cubic-bezier(0.76, 0, 0.24, 1);
+}
+[data-theme='dark'] .intellect-modal {
+  --it-text: #eef2ff;
+  --it-sub: #b4bedb;
+  --it-accent: #60a5fa;
+  --it-on-accent: #05070d;
+  --it-chip-bg: rgba(96, 165, 250, 0.14);
+  --it-chip-border: rgba(96, 165, 250, 0.35);
 }
 /* the box it opens from */
 .intellect-modal::after {
@@ -774,21 +788,6 @@ html:has(.intellect-page)::-webkit-scrollbar-thumb:active {
   /* on a phone the card behind is glass: the initials need their own ground */
   background: linear-gradient(150deg, #3b82f6 0%, #1e3a8a 60%, #0b1b3f 100%);
   color: #ffffff;
-}
-.intellect-modal__image-shade {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(
-    to top,
-    rgba(var(--it-hero-shade), 0.9) 0%,
-    rgba(var(--it-hero-shade), 0.84) 15%,
-    rgba(var(--it-hero-shade), 0.7) 30%,
-    rgba(var(--it-hero-shade), 0.48) 45%,
-    rgba(var(--it-hero-shade), 0.26) 58%,
-    rgba(var(--it-hero-shade), 0.1) 70%,
-    rgba(var(--it-hero-shade), 0) 80%
-  );
 }
 .intellect-modal__close {
   position: absolute;
@@ -897,11 +896,66 @@ html:has(.intellect-page)::-webkit-scrollbar-thumb:active {
   outline: 2px solid var(--it-glow);
   outline-offset: 2px;
 }
-/* no picture: the initials keep to the upper half, clear of the text */
 @media (min-width: 641px) {
-  .intellect-modal__image-wrap .intellect-image-fallback {
+  .intellect-modal {
+    min-height: min(420px, 86vh);
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0.7));
+  }
+  [data-theme='dark'] .intellect-modal {
+    background: linear-gradient(160deg, rgba(24, 40, 82, 0.88), rgba(10, 16, 32, 0.92));
+  }
+  .intellect-modal .intellect-modal__image-wrap {
+    position: relative;
+    inset: auto;
+    flex: 1.45 1 0;
+    min-width: 0;
+  }
+  /* the card is taller than a 16:9 picture: its blurred bottom corner fills what is left and
+     the picture fades into it */
+  .intellect-modal .intellect-modal__image-wrap::before {
+    content: '';
+    position: absolute;
+    inset: -80px;
+    background: var(--modal-picture, none) 0 100% / 900%;
+    filter: blur(40px);
+  }
+  .intellect-modal .intellect-modal__image {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: contain;
+    transform: translateY(-50%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 9%, #000 91%, transparent);
+    mask-image: linear-gradient(to bottom, transparent, #000 9%, #000 91%, transparent);
+  }
+  .intellect-modal.intellect-modal--document .intellect-modal__image-wrap::before {
+    background: var(--modal-picture, none) center / cover;
+    filter: blur(40px) brightness(0.55);
+  }
+  .intellect-modal.intellect-modal--document .intellect-modal__image {
+    top: 0;
+    height: 100%;
     box-sizing: border-box;
-    padding-bottom: 26%;
+    padding: 28px;
+    aspect-ratio: auto;
+    transform: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .intellect-modal .intellect-modal__body {
+    position: relative;
+    inset: auto;
+    flex: 1 1 0;
+    min-width: 0;
+    max-height: 86vh;
+    justify-content: safe center;
+    padding: 60px 32px 32px;
+  }
+  .intellect-modal .intellect-modal__title {
+    font-size: clamp(20px, 2.1vw, 26px);
+    text-shadow: none;
   }
 }
 /* chips and buttons whose text has not been typed yet */
@@ -918,31 +972,17 @@ html:has(.intellect-page)::-webkit-scrollbar-thumb:active {
     backdrop-filter: blur(3px);
   }
   .intellect-modal {
-    /* back to the colours of the page: the text is on the card, not on the picture */
-    --it-text: #0a1220;
-    --it-sub: #46506a;
-    --it-accent: #2563eb;
-    --it-on-accent: #ffffff;
-    --it-chip-bg: rgba(37, 99, 235, 0.1);
-    --it-chip-border: rgba(37, 99, 235, 0.3);
     display: flex;
     flex-direction: column;
     width: min(420px, 100%);
     max-height: calc(100vh - 40px);
     max-height: calc(100dvh - 40px);
-    aspect-ratio: auto;
     background: linear-gradient(160deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.5));
     -webkit-backdrop-filter: blur(22px) saturate(170%);
     backdrop-filter: blur(22px) saturate(170%);
     box-shadow: 0 0 0 1px var(--lens-rim), 0 30px 80px -20px rgba(4, 10, 30, 0.55);
   }
   [data-theme='dark'] .intellect-modal {
-    --it-text: #eef2ff;
-    --it-sub: #b4bedb;
-    --it-accent: #60a5fa;
-    --it-on-accent: #05070d;
-    --it-chip-bg: rgba(96, 165, 250, 0.14);
-    --it-chip-border: rgba(96, 165, 250, 0.35);
     background: linear-gradient(160deg, rgba(30, 50, 100, 0.55), rgba(10, 16, 32, 0.6));
     box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18), 0 30px 80px -20px rgba(0, 0, 0, 0.8);
   }
@@ -952,8 +992,25 @@ html:has(.intellect-page)::-webkit-scrollbar-thumb:active {
     flex: none;
     aspect-ratio: 16 / 9;
   }
-  .intellect-modal__image-shade {
-    display: none;
+  /* a certificate is shown whole, below the close button */
+  .intellect-modal--document .intellect-modal__image-wrap {
+    aspect-ratio: auto;
+    min-height: 120px;
+  }
+  .intellect-modal--document .intellect-modal__image-wrap::before {
+    content: '';
+    position: absolute;
+    inset: -80px;
+    background: var(--modal-picture, none) center / cover;
+    filter: blur(40px) brightness(0.55);
+  }
+  .intellect-modal--document .intellect-modal__image {
+    position: relative;
+    box-sizing: border-box;
+    height: auto;
+    max-height: 50vh;
+    padding: 62px 16px 16px;
+    object-fit: contain;
   }
   .intellect-modal__body {
     position: static;

@@ -1,7 +1,8 @@
 // src/pages/public/intellect/components/IntellectDetailModal.tsx
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import { useModalClose } from '@/hooks/useModalClose'
+import { stripFraming } from '@/lib/imageFraming'
 import { ImageOrInitials } from './ImageOrInitials'
 import { TypedText, useTypewriter } from './TypedText'
 
@@ -19,6 +20,8 @@ interface IntellectDetailModalProps {
   description?: string
   tags?: string[]
   links?: IntellectDetailModalLink[]
+  /** A certificate: its edges stay sharp instead of fading into the background. */
+  imageIsDocument?: boolean
   onClose: () => void
 }
 
@@ -49,6 +52,7 @@ export function IntellectDetailModal({
   description,
   tags,
   links,
+  imageIsDocument = false,
   onClose,
 }: IntellectDetailModalProps) {
   const theme = useDocumentTheme()
@@ -114,7 +118,7 @@ export function IntellectDetailModal({
           role="dialog"
           aria-modal="true"
           aria-labelledby={titleId}
-          className="intellect-modal"
+          className={`intellect-modal${imageIsDocument ? ' intellect-modal--document' : ''}`}
           onClick={(event) => event.stopPropagation()}
         >
           <button type="button" className="intellect-modal__close" onClick={requestClose} aria-label="Close">
@@ -123,9 +127,15 @@ export function IntellectDetailModal({
               <line x1="6" y1="6" x2="18" y2="18" />
             </svg>
           </button>
-          <div className="intellect-modal__image-wrap">
+          <div
+            className="intellect-modal__image-wrap"
+            style={
+              imageUrl
+                ? ({ '--modal-picture': `url("${stripFraming(imageUrl)}")` } as CSSProperties)
+                : undefined
+            }
+          >
             <ImageOrInitials src={imageUrl} alt={imageAlt} initials={imageInitials} className="intellect-modal__image" framed={false} />
-            <span className="intellect-modal__image-shade" aria-hidden="true" />
           </div>
           <div className="intellect-modal__body">
             <div className="intellect-modal__heading">

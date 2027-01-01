@@ -132,6 +132,7 @@ create table projects (
   additional_images jsonb,
   live_demo_url text,
   github_url text,
+  show_github boolean not null default false,
   blog_url text,
   year integer,
   category text,

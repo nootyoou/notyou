@@ -42,6 +42,7 @@ export function CertificationCard({ certification }: CertificationCardProps) {
           imageUrl={image_url}
           imageAlt={title}
           imageInitials={initials}
+          imageIsDocument
           description={skills || undefined}
           links={certification_url ? [{ label: 'View credential', url: certification_url }] : []}
           onClose={() => setIsModalOpen(false)}
